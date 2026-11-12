@@ -11,10 +11,12 @@ public class PlayerController : MonoBehaviour
     public float gravity = -20f;
 
     [Header("Weight")]
-    public float currentWeight = 30f;
+    public float currentWeight = 0f;
     public float maxWeight = 120f;
-    [Range(0f, 1f)] public float maxWeightSlowdown = 0.5f; // на скільки максимум сповільнює вага
-    [Range(0f, 1f)] public float minSpeedFactor = 0.3f;    // мінімум від базової швидкості
+    public float overloadLimit = 30f;                       
+    [Range(0f, 1f)] public float maxWeightSlowdown = 0.5f;
+
+    public bool IsOverweight => currentWeight > maxWeight;
 
     [Header("Stamina")]
     public float maxStamina = 100f;
@@ -63,11 +65,11 @@ public class PlayerController : MonoBehaviour
         float moveHorizontal = Input.GetAxis("Horizontal");
 
         bool isMoving = moveVertical != 0f || moveHorizontal != 0f;
-        bool wantToSprint = Input.GetKey(KeyCode.LeftShift) && isMoving && !isExhausted;
+        bool wantToSprint = Input.GetKey(KeyCode.LeftShift) && isMoving && !isExhausted && !IsOverweight;
 
         // Швидкість з урахуванням ваги
-        float currentSpeed = baseMoveSpeed * (1f - maxWeightSlowdown * (currentWeight / maxWeight));
-        currentSpeed = Mathf.Max(currentSpeed, baseMoveSpeed * minSpeedFactor);
+        float currentSpeed = baseMoveSpeed * GetWeightSpeedFactor();
+        currentSpeed = Mathf.Max(currentSpeed, baseMoveSpeed);
 
         if (wantToSprint)
         {
@@ -123,9 +125,26 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    float GetWeightSpeedFactor()
+    {
+        if (currentWeight <= maxWeight)
+        {
+            return 1f - maxWeightSlowdown * (currentWeight / maxWeight);
+        }
+
+        // Перевантаження: від (1 - maxWeightSlowdown) до 0
+        float overload = (currentWeight - maxWeight) / overloadLimit;
+        return Mathf.Lerp(1f - maxWeightSlowdown, 0f, Mathf.Clamp01(overload));
+    }
+
+    public bool CanCarry(float amount)
+    {
+        return currentWeight + amount <= maxWeight + overloadLimit;
+    }
+
     public void AddWeight(float amount)
     {
-        currentWeight = Mathf.Clamp(currentWeight + amount, 0f, maxWeight);
+        currentWeight = Mathf.Clamp(currentWeight + amount, 0f, maxWeight + overloadLimit);
     }
 
     public void RemoveWeight(float amount)
