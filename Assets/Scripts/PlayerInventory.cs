@@ -36,23 +36,15 @@ public class PlayerInventory : MonoBehaviour
 
     PickupItem FindNearestItem()
     {
-        Collider[] hits = Physics.OverlapSphere(transform.position, pickupRange, ~0, QueryTriggerInteraction.Collide);
-        PickupItem best = null;
-        float bestDist = float.MaxValue;
+        Camera cam = Camera.main;
+        if (cam == null) return null;
 
-        foreach (Collider c in hits)
+        Ray ray = new Ray(cam.transform.position, cam.transform.forward);
+        if (Physics.Raycast(ray, out RaycastHit hit, pickupRange, ~0, QueryTriggerInteraction.Collide))
         {
-            PickupItem item = c.GetComponentInParent<PickupItem>();
-            if (item == null) continue;
-
-            float d = Vector3.Distance(transform.position, item.transform.position);
-            if (d < bestDist)
-            {
-                bestDist = d;
-                best = item;
-            }
+            return hit.collider.GetComponentInParent<PickupItem>();
         }
-        return best;
+        return null;
     }
 
     void TryPickup()
@@ -102,7 +94,6 @@ public class PlayerInventory : MonoBehaviour
             alignment = TextAnchor.UpperCenter
         };
 
-        // Підказка підбору (по центру екрана, на темній плашці)
         if (nearestItem != null)
         {
             GUIStyle hint = new GUIStyle(GUI.skin.box)
@@ -118,13 +109,11 @@ public class PlayerInventory : MonoBehaviour
                 $"[{pickupKey}] Підняти", hint);
         }
 
-        // Вага під шкалою стаміни
         label.fontSize = 24;
         label.normal.textColor = player.IsOverweight ? Color.red : Color.white;
         GUI.Label(new Rect(20, 70, 400, 34),
             $"Вага: {player.currentWeight:0} / {player.maxWeight:0}", label);
 
-        // Інвентар
         if (!showInventory) return;
 
         label.fontSize = 22;
