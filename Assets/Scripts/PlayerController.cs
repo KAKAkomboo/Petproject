@@ -7,7 +7,7 @@ public class PlayerController : MonoBehaviour
     [Header("Movement")]
     public float baseMoveSpeed = 6f;
     public float sprintMultiplier = 1.5f;
-    public float mouseSensitivity = 150f;
+    public float mouseSensitivity = 2f;
     public float gravity = -20f;
 
     [Header("Weight")]
@@ -23,8 +23,8 @@ public class PlayerController : MonoBehaviour
     public float currentStamina;
     public float staminaDrainRate = 35f;
     public float staminaRegenRate = 25f;
-    public float regenDelay = 1f;                          // пауза перед відновленням
-    [Range(0f, 1f)] public float recoverThreshold = 0.3f;  // коли знову можна бігти
+    public float regenDelay = 1f;
+    [Range(0f, 1f)] public float recoverThreshold = 0.3f;
 
     [Header("UI")]
     public Image staminaBarFill;
@@ -34,9 +34,18 @@ public class PlayerController : MonoBehaviour
     private float regenTimer;
     private bool isExhausted = false;
 
+    [Header("Camera")]
+    public Transform cameraTransform;
+    public float maxLookAngle = 80f;
+    public bool invertY = false;
+
+    private float xRotation;
+
     void Start()
     {
         controller = GetComponent<CharacterController>();
+        if (cameraTransform == null && Camera.main != null)
+            cameraTransform = Camera.main.transform;
         currentStamina = maxStamina;
         Cursor.lockState = CursorLockMode.Locked;
     }
@@ -55,8 +64,16 @@ public class PlayerController : MonoBehaviour
 
     void HandleLook()
     {
-        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity * Time.deltaTime;
+        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity;
+        float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity;
+
         transform.Rotate(0f, mouseX, 0f);
+
+        xRotation += (invertY ? mouseY : -mouseY);
+        xRotation = Mathf.Clamp(xRotation, -maxLookAngle, maxLookAngle);
+
+        if (cameraTransform != null)
+            cameraTransform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
     }
 
     void HandleMovement()
