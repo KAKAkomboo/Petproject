@@ -36,15 +36,23 @@ public class PlayerInventory : MonoBehaviour
 
     PickupItem FindNearestItem()
     {
-        Camera cam = Camera.main;
-        if (cam == null) return null;
+        Collider[] hits = Physics.OverlapSphere(transform.position, pickupRange, ~0, QueryTriggerInteraction.Collide);
+        PickupItem best = null;
+        float bestDist = float.MaxValue;
 
-        Ray ray = new Ray(cam.transform.position, cam.transform.forward);
-        if (Physics.Raycast(ray, out RaycastHit hit, pickupRange, ~0, QueryTriggerInteraction.Collide))
+        foreach (Collider c in hits)
         {
-            return hit.collider.GetComponentInParent<PickupItem>();
+            PickupItem item = c.GetComponentInParent<PickupItem>();
+            if (item == null) continue;
+
+            float d = Vector3.Distance(transform.position, item.transform.position);
+            if (d < bestDist)
+            {
+                bestDist = d;
+                best = item;
+            }
         }
-        return null;
+        return best;
     }
 
     void TryPickup()
