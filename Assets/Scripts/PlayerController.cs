@@ -7,7 +7,7 @@ public class PlayerController : MonoBehaviour
     [Header("Movement")]
     public float baseMoveSpeed = 6f;
     public float sprintMultiplier = 1.5f;
-    public float mouseSensitivity = 2f;
+    [Range(0.1f, 10f)] public float mouseSensitivity = 2f;
     public float gravity = -20f;
 
     [Header("Weight")]
@@ -34,12 +34,11 @@ public class PlayerController : MonoBehaviour
     private float regenTimer;
     private bool isExhausted = false;
 
+    // [Header("Camera")]
     [Header("Camera")]
     public Transform cameraTransform;
-    public float maxLookAngle = 80f;
-    public bool invertY = false;
+    public float rotationSpeed = 720f;
 
-    private float xRotation;
 
     void Start()
     {
@@ -52,7 +51,6 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        HandleLook();
         HandleMovement();
         UpdateUI();
 
@@ -62,20 +60,7 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    void HandleLook()
-    {
-        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity;
-        float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity;
-
-        transform.Rotate(0f, mouseX, 0f);
-
-        xRotation += (invertY ? mouseY : -mouseY);
-        xRotation = Mathf.Clamp(xRotation, -maxLookAngle, maxLookAngle);
-
-        if (cameraTransform != null)
-            cameraTransform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
-    }
-
+   
     void HandleMovement()
     {
         float moveVertical = Input.GetAxis("Vertical");
@@ -118,9 +103,23 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        // Напрямок руху
-        Vector3 moveDirection = transform.forward * moveVertical + transform.right * moveHorizontal;
+        // Vector3 moveDirection = transform.forward * moveVertical + transform.right * moveHorizontal;
+        // moveDirection = Vector3.ClampMagnitude(moveDirection, 1f);
+        // Vector3 velocity = moveDirection * currentSpeed;
+
+        Vector3 camForward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized;
+        Vector3 camRight = Vector3.ProjectOnPlane(cameraTransform.right, Vector3.up).normalized;
+
+        Vector3 moveDirection = camForward * moveVertical + camRight * moveHorizontal;
         moveDirection = Vector3.ClampMagnitude(moveDirection, 1f);
+
+        // Персонаж повертається в бік руху
+        if (moveDirection.sqrMagnitude > 0.01f)
+        {
+            Quaternion targetRot = Quaternion.LookRotation(moveDirection);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRot, rotationSpeed * Time.deltaTime);
+        }
+
         Vector3 velocity = moveDirection * currentSpeed;
 
         // Гравітація
