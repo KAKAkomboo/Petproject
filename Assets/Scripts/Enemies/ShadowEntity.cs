@@ -27,6 +27,8 @@ public class ShadowEntity : MonoBehaviour
     public float knockbackForce = 9f;
     public float attackCooldown = 2f;
     public float stunAfterAttack = 1f;
+    public float healthDamage = 15f;
+    public float petrificationDamage = 10f;
 
     public State CurrentState { get; private set; }
 
@@ -34,6 +36,8 @@ public class ShadowEntity : MonoBehaviour
     private Transform playerTransform;
     private PlayerController playerController;
     private PlayerSanity playerSanity;
+    private PlayerHealth playerHealth;
+    private PlayerPetrification playerPetrification;
 
     private int patrolIndex;
     private bool waiting;
@@ -41,6 +45,7 @@ public class ShadowEntity : MonoBehaviour
     private float repathTimer;
     private float nextAttackTime;
     private float stunTimer;
+    
 
     void Start()
     {
@@ -51,6 +56,8 @@ public class ShadowEntity : MonoBehaviour
         {
             playerTransform = playerController.transform;
             playerSanity = playerController.GetComponent<PlayerSanity>();
+            playerHealth = playerController.GetComponent<PlayerHealth>();
+            playerPetrification = playerController.GetComponent<PlayerPetrification>();
         }
 
         if (patrolPoints != null && patrolPoints.Length > 0)
@@ -198,6 +205,16 @@ public class ShadowEntity : MonoBehaviour
         if (playerSanity != null)
         {
             playerSanity.LoseSanity(sanityDamage);
+        }
+
+        if (playerHealth != null)
+        {
+            playerHealth.TakeDamage(healthDamage);
+        }
+
+        if (playerPetrification != null)
+        {
+            playerPetrification.AddPetrification(petrificationDamage);
         }
 
         if (playerController != null)
