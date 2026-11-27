@@ -23,7 +23,7 @@ public class PlayerController : MonoBehaviour
     public float regenRate = 15f;
     public float regenDelay = 1f;
     [Range(0f, 1f)] public float recoverThreshold = 0.25f;
-    public Image staminaBarFill;
+    public SegmentedBar staminaBar;
 
     [Header("Headbob")]
     public float bobSpeed = 9f;
@@ -184,9 +184,9 @@ public class PlayerController : MonoBehaviour
 
     void UpdateStaminaUI()
     {
-        if (staminaBarFill != null)
+        if (staminaBar != null)
         {
-            staminaBarFill.fillAmount = CurrentStamina / maxStamina;
+            staminaBar.SetValue(CurrentStamina / maxStamina);
         }
     }
 
