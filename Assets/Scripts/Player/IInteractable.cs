@@ -1,16 +1,5 @@
-using UnityEngine;
-
-public class IInteractable : MonoBehaviour
+public interface IInteractable
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    string GetPrompt();   // текст підказки
+    void Interact();      // що відбувається по натисканню E
 }
