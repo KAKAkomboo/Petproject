@@ -244,8 +244,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed3e502458847884fb7f5ff3871092da, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FuelPort
-  carry: {fileID: 0}
-  travel: {fileID: 0}
+  carry: {fileID: 918083271}
+  travel: {fileID: 727666284}
   requiredCanisters: 2
 --- !u!1 &103785401
 GameObject:
@@ -1946,6 +1946,7 @@ GameObject:
   - component: {fileID: 918083267}
   - component: {fileID: 918083269}
   - component: {fileID: 918083270}
+  - component: {fileID: 918083271}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -1986,13 +1987,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 918083263}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 259692050}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1849563172}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &918083266
 MonoBehaviour:
@@ -2084,6 +2085,19 @@ MonoBehaviour:
     m_Bits: 4294967295
   interactKey: 101
   promptText: {fileID: 1774024525}
+--- !u!114 &918083271
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 918083263}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee699b3a8b38a8849953f712b278bbae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCarry
+  fuelCanisters: 0
 --- !u!1 &931359031
 GameObject:
   m_ObjectHideFlags: 0
@@ -2183,7 +2197,7 @@ RectTransform:
   - {fileID: 1774024524}
   - {fileID: 103785402}
   - {fileID: 805312102}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1849563172}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
@@ -3213,12 +3227,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1414005994}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1849563172}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1526094149
 GameObject:
@@ -3657,6 +3671,53 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AmmoPickup
   ammoAmount: 2
+--- !u!1 &1849563171
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1849563172}
+  - component: {fileID: 1849563173}
+  m_Layer: 0
+  m_Name: PersistentRoot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1849563172
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1849563171}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 918083265}
+  - {fileID: 931359035}
+  - {fileID: 1414005997}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1849563173
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1849563171}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f583909179252ed4ca9a6aa44048693b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PersistentRoot
 --- !u!1 &1868063158
 GameObject:
   m_ObjectHideFlags: 0
@@ -4155,9 +4216,7 @@ SceneRoots:
   - {fileID: 410087041}
   - {fileID: 832575519}
   - {fileID: 1307813278}
-  - {fileID: 918083265}
-  - {fileID: 931359035}
   - {fileID: 160970716}
   - {fileID: 1784487209}
   - {fileID: 1341199092}
-  - {fileID: 1414005997}
+  - {fileID: 1849563172}

@@ -10,6 +10,10 @@ public class FuelPort : MonoBehaviour, IInteractable
 
     public string GetPrompt()
     {
+        if (carry == null)
+        {
+            return "Бак (не заповнено поле Carry)";
+        }
         if (filled >= requiredCanisters)
         {
             return "Бак повний";
