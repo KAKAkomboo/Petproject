@@ -2,8 +2,7 @@ using UnityEngine;
 
 public class AmmoPickup : MonoBehaviour, IInteractable
 {
-    public int ammoAmount = 2;
-    public FlareGun gun;
+    public int ammoAmount = 6;
 
     public string GetPrompt()
     {
@@ -12,9 +11,7 @@ public class AmmoPickup : MonoBehaviour, IInteractable
 
     public void Interact()
     {
-        if (gun != null && gun.AddAmmo(ammoAmount))
-        {
-            Destroy(gameObject);
-        }
+        Debug.Log("Патрони підібрані: " + ammoAmount);
+        Destroy(gameObject);
     }
 }

@@ -23,7 +23,6 @@ public class ShadowEntity : MonoBehaviour
 
     [Header("Атака")]
     public float touchRange = 1.3f;
-    public float sanityDamage = 20f;
     public float knockbackForce = 9f;
     public float attackCooldown = 2f;
     public float stunAfterAttack = 1f;
@@ -35,7 +34,6 @@ public class ShadowEntity : MonoBehaviour
     private NavMeshAgent agent;
     private Transform playerTransform;
     private PlayerController playerController;
-    private PlayerSanity playerSanity;
     private PlayerHealth playerHealth;
     private PlayerPetrification playerPetrification;
 
@@ -55,7 +53,6 @@ public class ShadowEntity : MonoBehaviour
         if (playerController != null)
         {
             playerTransform = playerController.transform;
-            playerSanity = playerController.GetComponent<PlayerSanity>();
             playerHealth = playerController.GetComponent<PlayerHealth>();
             playerPetrification = playerController.GetComponent<PlayerPetrification>();
         }
@@ -202,10 +199,6 @@ public class ShadowEntity : MonoBehaviour
         nextAttackTime = Time.time + attackCooldown;
         stunTimer = stunAfterAttack;
 
-        if (playerSanity != null)
-        {
-            playerSanity.LoseSanity(sanityDamage);
-        }
 
         if (playerHealth != null)
         {
