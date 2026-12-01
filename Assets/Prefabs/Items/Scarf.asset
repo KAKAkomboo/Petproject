@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3623ab7984e0b034e83d0aedf6585f82, type: 3}
   m_Name: Scarf
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: "\u041F\u0440\u0435\u0434\u043C\u0435\u0442"
+  itemName: "\u0428\u0430\u0440\u0444"
   type: 0
   icon: {fileID: 0}
   description: 
