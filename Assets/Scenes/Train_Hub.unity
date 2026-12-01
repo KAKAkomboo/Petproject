@@ -1397,11 +1397,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f602da20defa5b489783e81dc3434c7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrainTravelController
-  nextSceneName: Station2
+  nextSceneName: Station1
   conditionMet: 0
   lockedPrompt: "\u041F\u043E\u0442\u0440\u0456\u0431\u043D\u043E \u0432\u0438\u043A\u043E\u043D\u0430\u0442\u0438 \u0437\u0430\u0432\u0434\u0430\u043D\u043D\u044F \u043D\u0430 \u0441\u0442\u0430\u043D\u0446\u0456\u0457"
   readyPrompt: "\u0420\u0443\u0448\u0438\u0442\u0438 \u0434\u0430\u043B\u0456"
-  fader: {fileID: 0}
+  fader: {fileID: 103785406}
   fadeDuration: 2
   holdBlackTime: 3
   audioSource: {fileID: 0}
@@ -2226,8 +2226,8 @@ RectTransform:
   m_Children:
   - {fileID: 1868063159}
   - {fileID: 1774024524}
-  - {fileID: 103785402}
   - {fileID: 805312102}
+  - {fileID: 103785402}
   m_Father: {fileID: 1849563172}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}

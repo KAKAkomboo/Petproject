@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class ScreenFader : MonoBehaviour
 {
@@ -8,6 +9,16 @@ public class ScreenFader : MonoBehaviour
     public bool fadeInOnStart = true;
 
     public bool IsFading { get; private set; }
+
+    void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
 
     void Start()
     {
@@ -22,6 +33,13 @@ public class ScreenFader : MonoBehaviour
         }
     }
 
+    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        StopAllCoroutines();
+        fadeGroup.alpha = 1f;
+        StartCoroutine(FadeRoutine(0f, defaultDuration));
+    }
+
     public void FadeOut()
     {
         StartCoroutine(FadeRoutine(1f, defaultDuration));
@@ -32,7 +50,6 @@ public class ScreenFader : MonoBehaviour
         StartCoroutine(FadeRoutine(0f, defaultDuration));
     }
 
-    // використання з іншими корутинами: yield return fader.FadeOutRoutine(2f);
     public IEnumerator FadeOutRoutine(float duration)
     {
         yield return FadeRoutine(1f, duration);
