@@ -11,7 +11,10 @@ public class AmmoPickup : MonoBehaviour, IInteractable
 
     public void Interact()
     {
-        Debug.Log("Патрони підібрані: " + ammoAmount);
-        Destroy(gameObject);
+        PlayerAmmo ammo = FindFirstObjectByType<PlayerAmmo>();
+        if (ammo != null && ammo.AddAmmo(ammoAmount))
+        {
+            Destroy(gameObject);
+        }
     }
 }
