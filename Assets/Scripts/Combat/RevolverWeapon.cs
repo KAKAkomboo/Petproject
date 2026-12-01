@@ -8,6 +8,7 @@ public class RevolverWeapon : MonoBehaviour
     public PlayerAmmo ammo;
     public Camera playerCamera;
     public Transform cameraHolder;
+    public Crosshair crosshair;
 
     [Header("Стрільба")]
     public int magazineSize = 6;
@@ -106,6 +107,12 @@ public class RevolverWeapon : MonoBehaviour
 
         flashTimer = flashTime;
         recoil = recoilAngle;
+
+        if (crosshair != null)
+        {
+            crosshair.Pulse();
+        }
+        
         PlaySound(shotClip);
         UpdateUI();
     }
