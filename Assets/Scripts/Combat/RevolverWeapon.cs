@@ -35,6 +35,8 @@ public class RevolverWeapon : MonoBehaviour
 
     [Header("UI")]
     public TMP_Text ammoText;
+    public TMP_Text magazineText;
+    public TMP_Text reserveText;
 
     private float nextFireTime;
     private bool isReloading;
@@ -53,6 +55,7 @@ public class RevolverWeapon : MonoBehaviour
 
     void Update()
     {
+        UpdateUI();
         UpdateFlash();
         UpdateRecoil();
         UpdateReload();
@@ -173,18 +176,23 @@ public class RevolverWeapon : MonoBehaviour
 
     void UpdateUI()
     {
-        if (ammoText == null)
-        {
-            return;
-        }
-
         if (isReloading)
         {
-            ammoText.text = "Перезарядка...";
+            if (magazineText != null) magazineText.text = "...";
         }
         else
         {
-            ammoText.text = currentAmmo + " / " + ammo.reserveAmmo;
+            if (magazineText != null) magazineText.text = currentAmmo.ToString();
+        }
+
+        if (reserveText != null)
+        {
+            reserveText.text = ammo.reserveAmmo.ToString();
+        }
+
+        if (ammoText != null)
+        {
+            ammoText.text = isReloading ? "Перезарядка..." : currentAmmo + " / " + ammo.reserveAmmo;
         }
     }
 }
