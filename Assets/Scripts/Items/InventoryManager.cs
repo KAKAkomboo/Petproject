@@ -5,6 +5,13 @@ public class InventoryManager : MonoBehaviour
 {
     public List<ItemData> items = new List<ItemData>();
 
+    public bool notebookUnlocked = false;
+
+    public void UnlockNotebook()
+    {
+        notebookUnlocked = true;
+    }
+
     public void AddItem(ItemData item)
     {
         if (item != null)
