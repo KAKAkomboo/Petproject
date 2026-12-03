@@ -363,4 +363,74 @@ public class WhiteStillUIStyler
             if (isSliced && imp.spriteBorder != new Vector4(8, 8, 8, 8)) { imp.spriteBorder = new Vector4(8, 8, 8, 8); changed = true; }
             if (changed) imp.SaveAndReimport();
         }
-        return AssetDatabase.LoadAssetAt
+        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+    }
+
+    static void ApplyPanelStyle(GameObject go, Sprite spPanel)
+    {
+        Image img = go.GetComponent<Image>();
+        if (img == null) img = go.AddComponent<Image>();
+        if (spPanel != null)
+        {
+            img.sprite = spPanel;
+            img.type = Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = 1.5f;
+            img.color = Color.white;
+        }
+        else
+        {
+            img.color = ColPanelDark;
+        }
+    }
+
+    static GameObject CreateRawImageBox(string name, Transform parent, Sprite sp, Vector2 anchorPivot, Vector2 pos, Vector2 size)
+    {
+        GameObject go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        RectTransform rt = go.AddComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = rt.pivot = anchorPivot;
+        rt.anchoredPosition = pos;
+        rt.sizeDelta = size;
+        Image img = go.AddComponent<Image>();
+        if (sp != null)
+        {
+            img.sprite = sp;
+            img.color = Color.white;
+        }
+        else
+        {
+            img.color = ColPanelDark;
+        }
+        return go;
+    }
+
+    static TMP_Text CreateTMP(string name, Transform parent, string text, float size, Color col, TextAlignmentOptions align, Vector2 aMin, Vector2 aMax, Vector2 oMin, Vector2 oMax)
+    {
+        GameObject go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        RectTransform rt = go.AddComponent<RectTransform>();
+        rt.anchorMin = aMin;
+        rt.anchorMax = aMax;
+        rt.offsetMin = oMin;
+        rt.offsetMax = oMax;
+        TMP_Text tmp = go.AddComponent<TextMeshProUGUI>();
+        tmp.text = text;
+        tmp.fontSize = size;
+        tmp.color = col;
+        tmp.alignment = align;
+        tmp.textWrappingMode = TextWrappingModes.Normal;
+        tmp.raycastTarget = false;
+        return tmp;
+    }
+
+    static Transform FindDeepChild(Transform parent, string name)
+    {
+        foreach (Transform child in parent)
+        {
+            if (child.name == name) return child;
+            Transform res = FindDeepChild(child, name);
+            if (res != null) return res;
+        }
+        return null;
+    }
+}
