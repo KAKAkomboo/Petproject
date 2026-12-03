@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8bd4642d703d0b4aa4a33c9833993c0, type: 3}
+  m_Name: "\u2568\u0437\u2568\u0428\u2568\u0432\u2568\u0420\u2568\u0429_\u2568\u042C\u2568\u0425\u2568\u042D\u2568\u0425"
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueData
+  lines:
+  - speakerName: "\u0424\u043E\u0440\u043C\u0430\u0442 \u0444\u0430\u0439\u043B\u0456\u0432 \u0434\u0456\u0430\u043B\u043E\u0433\u0456\u0432"
+    text: 
+    choices: []
+  - speakerName: "\u0406\u041C'\u042F"
+    text: "\u0442\u0435\u043A\u0441\u0442 \u0440\u0435\u043F\u043B\u0456\u043A\u0438"
+    choices:
+    - text: "\u0442\u0435\u043A\u0441\u0442 \u0432\u0430\u0440\u0456\u0430\u043D\u0442\u0443 \u0432\u0456\u0434\u043F\u043E\u0432\u0456\u0434\u0456"
+      nextLineIndex: 0
