@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.Events;
 using TMPro;
 
@@ -10,7 +9,6 @@ public class DialogueWindow : MonoBehaviour
     public GameObject panel;
     public TMP_Text speakerText;
     public TMP_Text bodyText;
-    public Image portraitImage;
     public Transform choicesContainer;
     public ChoiceButton choiceButtonPrefab;
 
@@ -92,8 +90,6 @@ public class DialogueWindow : MonoBehaviour
         DialogueLine line = current.lines[index];
 
         speakerText.text = line.speakerName;
-        portraitImage.sprite = line.portrait;
-        portraitImage.enabled = (line.portrait != null);
 
         ClearChoices();
         fullText = line.text;

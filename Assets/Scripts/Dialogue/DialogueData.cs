@@ -10,7 +10,6 @@ public class DialogueData : ScriptableObject
 public class DialogueLine
 {
     public string speakerName;
-    public Sprite portrait;
     [TextArea(2, 5)] public string text;
     public DialogueChoice[] choices;
 }
