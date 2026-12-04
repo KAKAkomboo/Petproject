@@ -11,6 +11,11 @@ public class WhiteStillGameplayUISetup
     static readonly Color ColGreen = new Color(0.37f, 0.88f, 0.53f, 1f);
     static readonly Color ColAmber = new Color(0.88f, 0.65f, 0.27f, 1f);
 
+    // Кольори чорнила на паперовому щоденнику
+    static readonly Color ColInkDark = new Color(0.14f, 0.12f, 0.10f, 1f);
+    static readonly Color ColInkTitle = new Color(0.35f, 0.12f, 0.10f, 1f);
+    static readonly Color ColInkStamp = new Color(0.16f, 0.30f, 0.24f, 1f);
+
     [MenuItem("Tools/Build Full Inventory, Notebook & Cassettes")]
     public static void BuildGameplaySystems()
     {
@@ -21,7 +26,6 @@ public class WhiteStillGameplayUISetup
             Undo.RegisterCreatedObjectUndo(persistentRoot, "Create PersistentRoot");
         }
 
-        // Вішаємо WhiteStillGameData на PersistentRoot
         WhiteStillGameData gameData = persistentRoot.GetComponent<WhiteStillGameData>();
         if (gameData == null) gameData = persistentRoot.AddComponent<WhiteStillGameData>();
 
@@ -32,10 +36,18 @@ public class WhiteStillGameplayUISetup
             return;
         }
 
+        // Видаляємо старий зламаний компонент UnifiedMenuUI з Canvas, якщо він залишився і спамить помилками в консоль!
+        Component oldBrokenMenu = canvasObj.GetComponent("UnifiedMenuUI");
+        if (oldBrokenMenu != null)
+        {
+            Undo.DestroyObjectImmediate(oldBrokenMenu);
+        }
+
         Sprite spPanel = PrepSprite("UI_Panel_9Slice", true);
         Sprite spBtnNorm = PrepSprite("UI_Button_Normal", true);
         Sprite spBtnAct = PrepSprite("UI_Button_Active", true);
-        Sprite spSlot = PrepSprite("UI_Slot_Square", false);
+        Sprite spSlot = PrepSprite("UI_Slot_Square", true);
+        Sprite spNotebook = PrepSprite("UI_Open_Notebook", false);
 
         Transform menuP = FindDeepChild(canvasObj.transform, "MenuPanel");
         if (menuP == null)
@@ -46,7 +58,6 @@ public class WhiteStillGameplayUISetup
 
         Undo.RecordObject(menuP.gameObject, "Rebuild MenuPanel");
 
-        // Очищаємо старі з'їхавші дочірні об'єкти всередині MenuPanel і будуємо чистий 3-вкладковий інтерфейс
         for (int i = menuP.childCount - 1; i >= 0; i--)
         {
             Undo.DestroyObjectImmediate(menuP.GetChild(i).gameObject);
@@ -61,8 +72,8 @@ public class WhiteStillGameplayUISetup
         mBg.sprite = null;
         mBg.color = ColSolidBg;
 
-        // Головний контейнер меню по центру (1240 x 720)
-        GameObject win = CreateBox("Menu_Container", menuP, spPanel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1240f, 720f));
+        // Головне вікно меню (1240 x 720)
+        GameObject win = CreatePanelBox("Menu_Container", menuP, spPanel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1240f, 720f));
 
         // Верхня панель вкладок
         GameObject topBar = new GameObject("Tabs_Header");
@@ -81,59 +92,93 @@ public class WhiteStillGameplayUISetup
         Button btnNot = CreateBtn("Tab_Not", topBar.transform, spBtnNorm, spBtnAct, "ЩОДЕННИК ЛІРИ");
         Button btnClose = CreateBtn("Tab_Close", topBar.transform, spBtnNorm, spBtnAct, "ЗАКРИТИ [TAB]");
 
-        // --- ВКЛАДКА 1: ІНВЕНТАР ---
+        // ==================== ВКЛАДКА 1: ІНВЕНТАР (ЧІТКО 2 КОЛОНКИ БЕЗ ПЕРЕКРИТТЯ!) ====================
         GameObject pageInv = CreateStretchArea("Page_Inventory", win.transform, new Vector2(24f, 24f), new Vector2(-24f, -96f));
-        GameObject gridBox = CreateBox("Grid_Container", pageInv.transform, spPanel, new Vector2(0f, 0.5f), new Vector2(310f, 0f), new Vector2(620f, 580f));
-        GameObject gridParent = CreateStretchArea("Slots_Grid", gridBox.transform, new Vector2(24f, 24f), new Vector2(-24f, -24f));
-        GridLayoutGroup glg = gridParent.AddComponent<GridLayoutGroup>();
-        glg.cellSize = new Vector2(132f, 132f);
-        glg.spacing = new Vector2(14f, 14f);
 
-        GameObject infoBox = CreateBox("Item_Info", pageInv.transform, spPanel, new Vector2(1f, 0.5f), new Vector2(-270f, 0f), new Vector2(540f, 580f));
-        TMP_Text iTitle = CreateTMP("Item_Title", infoBox.transform, "БЛОКНОТ ПАМ'ЯТІ ЛІРИ", 24, ColAmber, TextAlignmentOptions.TopLeft, new Vector2(0, 1), new Vector2(1, 1), new Vector2(24, -64), new Vector2(-24, -24));
+        // Ліва колонка: Сітка слотів (620px зліва, прив'язана до лівого краю anchor 0..0)
+        GameObject gridBox = CreatePanelBox("Grid_Container", pageInv.transform, spPanel, new Vector2(0f, 0.5f), new Vector2(0f, 0f), new Vector2(620f, 580f));
+        GameObject gridParent = CreateStretchArea("Slots_Grid", gridBox.transform, new Vector2(26f, 26f), new Vector2(-26f, -26f));
+        GridLayoutGroup glg = gridParent.AddComponent<GridLayoutGroup>();
+        glg.cellSize = new Vector2(130f, 130f);
+        glg.spacing = new Vector2(16f, 16f);
+        glg.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        glg.constraintCount = 4;
+
+        // Права колонка: Опис предмета (550px справа, прив'язана до правого краю anchor 1..1)
+        GameObject infoBox = CreatePanelBox("Item_Info", pageInv.transform, spPanel, new Vector2(1f, 0.5f), new Vector2(0f, 0f), new Vector2(552f, 580f));
+        TMP_Text iTitle = CreateTMP("Item_Title", infoBox.transform, "БЛОКНОТ ПАМ'ЯТІ ЛІРИ", 24, ColAmber, TextAlignmentOptions.TopLeft, new Vector2(0, 1), new Vector2(1, 1), new Vector2(28, -68), new Vector2(-28, -26));
         iTitle.fontStyle = FontStyles.Bold;
-        TMP_Text iDesc = CreateTMP("Item_Desc", infoBox.transform, "Опис предмета...", 20, ColTextMain, TextAlignmentOptions.TopLeft, Vector2.zero, Vector2.one, new Vector2(24, 96), new Vector2(-24, -76));
+        TMP_Text iDesc = CreateTMP("Item_Desc", infoBox.transform, "Опис предмета...", 20, ColTextMain, TextAlignmentOptions.TopLeft, Vector2.zero, Vector2.one, new Vector2(28, 96), new Vector2(-28, -80));
         Button useBtn = CreateBtn("Use_Item_Btn", infoBox.transform, spBtnAct, spBtnAct, "[ ВИКОРИСТАТИ ]");
         RectTransform uRt = useBtn.GetComponent<RectTransform>();
         uRt.anchorMin = new Vector2(0.5f, 0f); uRt.anchorMax = new Vector2(0.5f, 0f);
         uRt.pivot = new Vector2(0.5f, 0f);
-        uRt.anchoredPosition = new Vector2(0f, 24f);
+        uRt.anchoredPosition = new Vector2(0f, 26f);
         uRt.sizeDelta = new Vector2(360f, 52f);
 
-        // --- ВКЛАДКА 2: АУДІОКАСЕТИ ---
+        // ==================== ВКЛАДКА 2: АУДІОКАСЕТИ (2 КОЛОНКИ БЕЗ ПЕРЕКРИТТЯ) ====================
         GameObject pageCas = CreateStretchArea("Page_Cassettes", win.transform, new Vector2(24f, 24f), new Vector2(-24f, -96f));
-        GameObject casListBox = CreateBox("Cassette_List_Box", pageCas.transform, spPanel, new Vector2(0f, 0.5f), new Vector2(210f, 0f), new Vector2(420f, 580f));
+        GameObject casListBox = CreatePanelBox("Cassette_List_Box", pageCas.transform, spPanel, new Vector2(0f, 0.5f), new Vector2(0f, 0f), new Vector2(420f, 580f));
         GameObject casListParent = CreateStretchArea("List_Content", casListBox.transform, new Vector2(20f, 20f), new Vector2(-20f, -20f));
         VerticalLayoutGroup cvlg = casListParent.AddComponent<VerticalLayoutGroup>();
         cvlg.spacing = 10f; cvlg.childControlHeight = false; cvlg.childControlWidth = true;
 
-        GameObject casViewBox = CreateBox("Cassette_Player_Box", pageCas.transform, spPanel, new Vector2(1f, 0.5f), new Vector2(-370f, 0f), new Vector2(740f, 580f));
+        GameObject casViewBox = CreatePanelBox("Cassette_Player_Box", pageCas.transform, spPanel, new Vector2(1f, 0.5f), new Vector2(0f, 0f), new Vector2(752f, 580f));
         TMP_Text cTitle = CreateTMP("Cas_Title", casViewBox.transform, "АУДІОРОЗШИФРОВКА", 24, ColGreen, TextAlignmentOptions.TopLeft, new Vector2(0, 1), new Vector2(1, 1), new Vector2(28, -66), new Vector2(-28, -24));
         cTitle.fontStyle = FontStyles.Bold;
         TMP_Text cBody = CreateTMP("Cas_Body", casViewBox.transform, "Оберіть касету зліва...", 20, ColTextMain, TextAlignmentOptions.TopLeft, Vector2.zero, Vector2.one, new Vector2(28, 28), new Vector2(-28, -80));
         pageCas.SetActive(false);
 
-        // --- ВКЛАДКА 3: ЩОДЕННИК ЛІРИ ---
-        GameObject pageNot = CreateBox("Page_Notebook", win.transform, spPanel, new Vector2(0.5f, 0.5f), new Vector2(0f, -36f), new Vector2(1192f, 580f));
-        TMP_Text nDate = CreateTMP("Note_Date", pageNot.transform, "ЗАПИС #00", 17, ColGreen, TextAlignmentOptions.TopLeft, new Vector2(0, 1), new Vector2(1, 1), new Vector2(36, -52), new Vector2(-36, -24));
-        TMP_Text nTitle = CreateTMP("Note_Title", pageNot.transform, "ЗАГОЛОВОК", 26, ColAmber, TextAlignmentOptions.TopLeft, new Vector2(0, 1), new Vector2(1, 1), new Vector2(36, -92), new Vector2(-36, -54));
-        nTitle.fontStyle = FontStyles.Bold;
-        TMP_Text nBody = CreateTMP("Note_Body", pageNot.transform, "Текст сторінки...", 21, ColTextMain, TextAlignmentOptions.TopLeft, Vector2.zero, Vector2.one, new Vector2(36, 86), new Vector2(-36, -104));
+        // ==================== ВКЛАДКА 3: РОЗГОРНУТИЙ ЩОДЕННИК ЛІРИ (ЯК СПРАВЖНІЙ БЛОКНОТ!) ====================
+        GameObject pageNot = new GameObject("Page_Notebook");
+        pageNot.transform.SetParent(win.transform, false);
+        RectTransform nRt = pageNot.AddComponent<RectTransform>();
+        nRt.anchorMin = nRt.anchorMax = nRt.pivot = new Vector2(0.5f, 0.5f);
+        nRt.anchoredPosition = new Vector2(0f, -36f);
+        nRt.sizeDelta = new Vector2(1192f, 580f);
+        Image nImg = pageNot.AddComponent<Image>();
+        if (spNotebook != null)
+        {
+            nImg.sprite = spNotebook;
+            nImg.color = Color.white;
+        }
+        else
+        {
+            nImg.color = new Color(0.84f, 0.80f, 0.72f, 1f);
+        }
 
+        // Ліва сторінка блокнота (X: від 45 до 565)
+        GameObject leftCol = CreateStretchArea("Left_Page", pageNot.transform, new Vector2(56f, 75f), new Vector2(-625f, -26f));
+        TMP_Text lDate = CreateTMP("L_Date", leftCol.transform, "ЗАПИС #00", 15, ColInkStamp, TextAlignmentOptions.TopLeft, new Vector2(0, 1), new Vector2(1, 1), new Vector2(24, -36), new Vector2(-10, -8));
+        lDate.fontStyle = FontStyles.Bold;
+        TMP_Text lTitle = CreateTMP("L_Title", leftCol.transform, "Пам'ятка самій собі", 24, ColInkTitle, TextAlignmentOptions.TopLeft, new Vector2(0, 1), new Vector2(1, 1), new Vector2(24, -76), new Vector2(-10, -38));
+        lTitle.fontStyle = FontStyles.Bold;
+        TMP_Text lBody = CreateTMP("L_Body", leftCol.transform, "Текст лівої сторінки...", 19, ColInkDark, TextAlignmentOptions.TopLeft, Vector2.zero, Vector2.one, new Vector2(24, 10), new Vector2(-10, -86));
+
+        // Права сторінка блокнота (X: від 625 до 1136)
+        GameObject rightCol = CreateStretchArea("Right_Page", pageNot.transform, new Vector2(625f, 75f), new Vector2(-56f, -26f));
+        TMP_Text rDate = CreateTMP("R_Date", rightCol.transform, "ЗАПИС #01", 15, ColInkStamp, TextAlignmentOptions.TopLeft, new Vector2(0, 1), new Vector2(1, 1), new Vector2(24, -36), new Vector2(-10, -8));
+        rDate.fontStyle = FontStyles.Bold;
+        TMP_Text rTitle = CreateTMP("R_Title", rightCol.transform, "Властивості Білого Штилю", 24, ColInkTitle, TextAlignmentOptions.TopLeft, new Vector2(0, 1), new Vector2(1, 1), new Vector2(24, -76), new Vector2(-10, -38));
+        rTitle.fontStyle = FontStyles.Bold;
+        TMP_Text rBody = CreateTMP("R_Body", rightCol.transform, "Текст правої сторінки...", 19, ColInkDark, TextAlignmentOptions.TopLeft, Vector2.zero, Vector2.one, new Vector2(24, 10), new Vector2(-10, -86));
+
+        // Кнопки гортання сторінок знизу блокнота
         Button prevBtn = CreateBtn("Prev_Page", pageNot.transform, spBtnNorm, spBtnAct, "← ПОПЕРЕДНЯ");
         RectTransform prevRt = prevBtn.GetComponent<RectTransform>();
         prevRt.anchorMin = prevRt.anchorMax = prevRt.pivot = new Vector2(0f, 0f);
-        prevRt.anchoredPosition = new Vector2(36f, 22f); prevRt.sizeDelta = new Vector2(220f, 46f);
+        prevRt.anchoredPosition = new Vector2(44f, 18f); prevRt.sizeDelta = new Vector2(210f, 44f);
 
         Button nextBtn = CreateBtn("Next_Page", pageNot.transform, spBtnNorm, spBtnAct, "НАСТУПНА →");
         RectTransform nextRt = nextBtn.GetComponent<RectTransform>();
         nextRt.anchorMin = nextRt.anchorMax = nextRt.pivot = new Vector2(1f, 0f);
-        nextRt.anchoredPosition = new Vector2(-36f, 22f); nextRt.sizeDelta = new Vector2(220f, 46f);
+        nextRt.anchoredPosition = new Vector2(-44f, 18f); nextRt.sizeDelta = new Vector2(210f, 44f);
 
-        TMP_Text nCounter = CreateTMP("Page_Counter", pageNot.transform, "СТОРІНКА 1 / 2", 18, ColGreen, TextAlignmentOptions.Center, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-150f, 22f), new Vector2(150f, 68f));
+        TMP_Text nCounter = CreateTMP("Page_Counter", pageNot.transform, "СТОР. 1–2 / 2", 17, ColInkDark, TextAlignmentOptions.Center, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-140f, 18f), new Vector2(140f, 62f));
+        nCounter.fontStyle = FontStyles.Bold;
         pageNot.SetActive(false);
 
-        // Підключаємо WhiteStillFullMenuUI до MenuPanel
+        // Підключаємо все в WhiteStillFullMenuUI
         WhiteStillFullMenuUI menuUI = menuP.GetComponent<WhiteStillFullMenuUI>();
         if (menuUI == null) menuUI = menuP.gameObject.AddComponent<WhiteStillFullMenuUI>();
         menuUI.pageInventory = pageInv;
@@ -157,14 +202,18 @@ public class WhiteStillGameplayUISetup
         menuUI.cassetteTitleText = cTitle;
         menuUI.cassetteTranscriptText = cBody;
 
-        menuUI.notebookHeaderText = nDate;
-        menuUI.notebookTitleText = nTitle;
-        menuUI.notebookBodyText = nBody;
+        menuUI.leftPageDateText = lDate;
+        menuUI.leftPageTitleText = lTitle;
+        menuUI.leftPageBodyText = lBody;
+
+        menuUI.rightPageDateText = rDate;
+        menuUI.rightPageTitleText = rTitle;
+        menuUI.rightPageBodyText = rBody;
+
         menuUI.notebookPageCounter = nCounter;
         menuUI.prevPageBtn = prevBtn;
         menuUI.nextPageBtn = nextBtn;
 
-        // Зв'язуємо з QuestPanel на HUD
         Transform questP = FindDeepChild(canvasObj.transform, "QuestPanel");
         if (questP != null)
         {
@@ -175,7 +224,7 @@ public class WhiteStillGameplayUISetup
 
         EditorUtility.SetDirty(canvasObj);
         EditorUtility.SetDirty(persistentRoot);
-        Debug.Log("Готово! Інвентар, Щоденник Ліри, Аудіокасети та Таск-Трекер повністю зібрані й підключені.");
+        Debug.Log("Готово! Інвентар рознесено в 2 колонки без накладання, Щоденник оформлено як розгорнутий паперовий блокнот.");
     }
 
     static Sprite PrepSprite(string name, bool sliced)
@@ -188,13 +237,13 @@ public class WhiteStillGameplayUISetup
         {
             imp.textureType = TextureImporterType.Sprite;
             imp.filterMode = FilterMode.Point;
-            if (sliced) imp.spriteBorder = new Vector4(8, 8, 8, 8);
+            if (sliced) imp.spriteBorder = new Vector4(6, 6, 6, 6);
             imp.SaveAndReimport();
         }
         return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 
-    static GameObject CreateBox(string name, Transform parent, Sprite sp, Vector2 anchorPivot, Vector2 pos, Vector2 size)
+    static GameObject CreatePanelBox(string name, Transform parent, Sprite sp, Vector2 anchorPivot, Vector2 pos, Vector2 size)
     {
         GameObject go = new GameObject(name);
         go.transform.SetParent(parent, false);
@@ -202,7 +251,13 @@ public class WhiteStillGameplayUISetup
         rt.anchorMin = rt.anchorMax = rt.pivot = anchorPivot;
         rt.anchoredPosition = pos; rt.sizeDelta = size;
         Image img = go.AddComponent<Image>();
-        if (sp != null) { img.sprite = sp; img.type = Image.Type.Sliced; img.color = Color.white; }
+        if (sp != null)
+        {
+            img.sprite = sp;
+            img.type = Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = 2.0f;
+            img.color = Color.white;
+        }
         else img.color = ColCardBg;
         return go;
     }
@@ -223,7 +278,13 @@ public class WhiteStillGameplayUISetup
         go.transform.SetParent(parent, false);
         go.AddComponent<RectTransform>();
         Image img = go.AddComponent<Image>();
-        if (norm != null) { img.sprite = norm; img.type = Image.Type.Sliced; img.color = Color.white; }
+        if (norm != null)
+        {
+            img.sprite = norm;
+            img.type = Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = 2.0f;
+            img.color = Color.white;
+        }
         else img.color = new Color(0.08f, 0.12f, 0.10f, 1f);
 
         Button btn = go.AddComponent<Button>();

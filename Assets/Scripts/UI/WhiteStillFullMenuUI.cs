@@ -31,20 +31,25 @@ public class WhiteStillFullMenuUI : MonoBehaviour
     public TMP_Text cassetteTranscriptText;
     public AudioSource cassettePlayerSource;
 
-    [Header("Щоденник Ліри (Сторінки)")]
-    public TMP_Text notebookHeaderText;
-    public TMP_Text notebookTitleText;
-    public TMP_Text notebookBodyText;
+    [Header("Щоденник Ліри (Розгортка на 2 сторінки)")]
+    public TMP_Text leftPageDateText;
+    public TMP_Text leftPageTitleText;
+    public TMP_Text leftPageBodyText;
+
+    public TMP_Text rightPageDateText;
+    public TMP_Text rightPageTitleText;
+    public TMP_Text rightPageBodyText;
+
     public TMP_Text notebookPageCounter;
     public Button prevPageBtn;
     public Button nextPageBtn;
 
-    [Header("Зв'язок із Таск-Трекером на HUD")]
+    [Header("Таск-Трекер на HUD")]
     public TMP_Text hudQuestHeaderText;
     public TMP_Text hudQuestBodyText;
 
     private string selectedItemId = "";
-    private int currentNotebookIndex = 0;
+    private int currentSpreadIndex = 0; // Індекс розгортки (0 = стор 1-2, 1 = стор 3-4)
 
     void Start()
     {
@@ -54,8 +59,8 @@ public class WhiteStillFullMenuUI : MonoBehaviour
         if (closeMenuBtn != null) closeMenuBtn.onClick.AddListener(() => gameObject.SetActive(false));
 
         if (useItemBtn != null) useItemBtn.onClick.AddListener(OnUseSelectedItem);
-        if (prevPageBtn != null) prevPageBtn.onClick.AddListener(() => ChangeNotebookPage(-1));
-        if (nextPageBtn != null) nextPageBtn.onClick.AddListener(() => ChangeNotebookPage(1));
+        if (prevPageBtn != null) prevPageBtn.onClick.AddListener(() => ChangeSpread(-1));
+        if (nextPageBtn != null) nextPageBtn.onClick.AddListener(() => ChangeSpread(1));
 
         if (WhiteStillGameData.Instance != null)
         {
@@ -72,7 +77,6 @@ public class WhiteStillFullMenuUI : MonoBehaviour
 
     void Update()
     {
-        // Постійно синхронізуємо текст завдання на HUD, щоб воно ніколи не застрягало
         if (WhiteStillGameData.Instance != null)
         {
             if (hudQuestHeaderText != null) hudQuestHeaderText.text = WhiteStillGameData.Instance.currentQuestTitle;
@@ -117,15 +121,19 @@ public class WhiteStillFullMenuUI : MonoBehaviour
     {
         if (inventoryGridParent == null) return;
 
-        foreach (Transform child in inventoryGridParent)
-            Destroy(child.gameObject);
+        for (int i = inventoryGridParent.childCount - 1; i >= 0; i--)
+            Destroy(inventoryGridParent.GetChild(i).gameObject);
 
         for (int s = 0; s < 12; s++)
         {
             GameObject slotObj = new GameObject("Slot_" + s);
             slotObj.transform.SetParent(inventoryGridParent, false);
             Image bg = slotObj.AddComponent<Image>();
-            if (spriteSlot != null) bg.sprite = spriteSlot;
+            if (spriteSlot != null)
+            {
+                bg.sprite = spriteSlot;
+                bg.type = Image.Type.Sliced;
+            }
             bg.color = Color.white;
 
             if (s < db.items.Count)
@@ -135,12 +143,11 @@ public class WhiteStillFullMenuUI : MonoBehaviour
                 string capturedId = item.id;
                 btn.onClick.AddListener(() => SelectInventoryItem(capturedId));
 
-                // Іконка предмета
                 GameObject iconObj = new GameObject("Icon");
                 iconObj.transform.SetParent(slotObj.transform, false);
                 RectTransform irt = iconObj.AddComponent<RectTransform>();
                 irt.anchorMin = Vector2.zero; irt.anchorMax = Vector2.one;
-                irt.offsetMin = new Vector2(14, 14); irt.offsetMax = new Vector2(-14, -14);
+                irt.offsetMin = new Vector2(16, 16); irt.offsetMax = new Vector2(-16, -16);
                 Image iImg = iconObj.AddComponent<Image>();
                 if (item.icon != null)
                 {
@@ -149,20 +156,19 @@ public class WhiteStillFullMenuUI : MonoBehaviour
                 }
                 else
                 {
-                    iImg.color = new Color(0.35f, 0.75f, 0.50f, 0.8f);
+                    iImg.color = new Color(0.28f, 0.55f, 0.72f, 1f);
                 }
 
-                // Кількість (якщо > 1)
                 if (item.count > 1)
                 {
                     GameObject cntObj = new GameObject("Count");
                     cntObj.transform.SetParent(slotObj.transform, false);
                     RectTransform crt = cntObj.AddComponent<RectTransform>();
                     crt.anchorMin = Vector2.zero; crt.anchorMax = Vector2.one;
-                    crt.offsetMin = new Vector2(4, 4); crt.offsetMax = new Vector2(-8, -4);
+                    crt.offsetMin = new Vector2(4, 4); crt.offsetMax = new Vector2(-10, -6);
                     TMP_Text cTxt = cntObj.AddComponent<TextMeshProUGUI>();
                     cTxt.text = "x" + item.count;
-                    cTxt.fontSize = 16;
+                    cTxt.fontSize = 18;
                     cTxt.fontStyle = FontStyles.Bold;
                     cTxt.alignment = TextAlignmentOptions.BottomRight;
                     cTxt.color = new Color(0.95f, 0.85f, 0.45f, 1f);
@@ -218,8 +224,8 @@ public class WhiteStillFullMenuUI : MonoBehaviour
     {
         if (cassettesListParent == null) return;
 
-        foreach (Transform child in cassettesListParent)
-            Destroy(child.gameObject);
+        for (int i = cassettesListParent.childCount - 1; i >= 0; i--)
+            Destroy(cassettesListParent.GetChild(i).gameObject);
 
         if (db.cassettes.Count == 0)
         {
@@ -234,7 +240,7 @@ public class WhiteStillFullMenuUI : MonoBehaviour
             GameObject btnObj = new GameObject("CasBtn_" + i);
             btnObj.transform.SetParent(cassettesListParent, false);
             RectTransform rt = btnObj.AddComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(360f, 48f);
+            rt.sizeDelta = new Vector2(360f, 50f);
 
             Image img = btnObj.AddComponent<Image>();
             if (spriteBtnNormal != null)
@@ -280,23 +286,52 @@ public class WhiteStillFullMenuUI : MonoBehaviour
         }
     }
 
+    // --- ЩОДЕННИК НА 2 РОЗГОРНУТІ СТОРІНКИ ---
     void RefreshNotebook(WhiteStillGameData db)
     {
-        if (db.notebookPages.Count == 0) return;
-        currentNotebookIndex = Mathf.Clamp(currentNotebookIndex, 0, db.notebookPages.Count - 1);
-        NotebookPage page = db.notebookPages[currentNotebookIndex];
+        int totalPages = db.notebookPages.Count;
+        if (totalPages == 0) return;
 
-        if (notebookHeaderText != null) notebookHeaderText.text = page.dateAndStation;
-        if (notebookTitleText != null) notebookTitleText.text = page.title.ToUpper();
-        if (notebookBodyText != null) notebookBodyText.text = page.content;
-        if (notebookPageCounter != null) notebookPageCounter.text = "СТОРІНКА " + (currentNotebookIndex + 1) + " / " + db.notebookPages.Count;
+        int maxSpread = Mathf.Max(0, (totalPages - 1) / 2);
+        currentSpreadIndex = Mathf.Clamp(currentSpreadIndex, 0, maxSpread);
+
+        int leftIdx = currentSpreadIndex * 2;
+        int rightIdx = leftIdx + 1;
+
+        // Ліва сторінка
+        NotebookPage leftP = db.notebookPages[leftIdx];
+        if (leftPageDateText != null) leftPageDateText.text = leftP.dateAndStation;
+        if (leftPageTitleText != null) leftPageTitleText.text = leftP.title;
+        if (leftPageBodyText != null) leftPageBodyText.text = leftP.content;
+
+        // Права сторінка (якщо є)
+        if (rightIdx < totalPages)
+        {
+            NotebookPage rightP = db.notebookPages[rightIdx];
+            if (rightPageDateText != null) rightPageDateText.text = rightP.dateAndStation;
+            if (rightPageTitleText != null) rightPageTitleText.text = rightP.title;
+            if (rightPageBodyText != null) rightPageBodyText.text = rightP.content;
+        }
+        else
+        {
+            if (rightPageDateText != null) rightPageDateText.text = "";
+            if (rightPageTitleText != null) rightPageTitleText.text = "";
+            if (rightPageBodyText != null) rightPageBodyText.text = "<color=#7A7265><i>[ Сторінка порожня. Нові записи з'являться під час подорожі... ]</i></color>";
+        }
+
+        if (notebookPageCounter != null)
+        {
+            int shownRight = Mathf.Min(rightIdx + 1, totalPages);
+            notebookPageCounter.text = "СТОР. " + (leftIdx + 1) + "–" + shownRight + " / " + totalPages;
+        }
     }
 
-    void ChangeNotebookPage(int delta)
+    void ChangeSpread(int delta)
     {
         var db = WhiteStillGameData.Instance;
         if (db == null || db.notebookPages.Count == 0) return;
-        currentNotebookIndex = (currentNotebookIndex + delta + db.notebookPages.Count) % db.notebookPages.Count;
+        int maxSpread = Mathf.Max(0, (db.notebookPages.Count - 1) / 2);
+        currentSpreadIndex = Mathf.Clamp(currentSpreadIndex + delta, 0, maxSpread);
         RefreshNotebook(db);
     }
 }
