@@ -15,16 +15,16 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.78, g: 0.82, b: 0.88, a: 1}
-  m_FogMode: 3
+  m_FogColor: {r: 0.68, g: 0.71, b: 0.74, a: 1}
+  m_FogMode: 1
   m_FogDensity: 0.012
-  m_LinearFogStart: 0
-  m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.39, g: 0.41, b: 0.44, a: 1}
-  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
-  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_LinearFogStart: 8
+  m_LinearFogEnd: 28
+  m_AmbientSkyColor: {r: 0.28, g: 0.3, b: 0.33, a: 1}
+  m_AmbientEquatorColor: {r: 0.34100002, g: 0.3575, b: 0.374, a: 0.55}
+  m_AmbientGroundColor: {r: 0.1, g: 0.11, b: 0.12, a: 1}
   m_AmbientIntensity: 1
-  m_AmbientMode: 3
+  m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
   m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
   m_HaloStrength: 0.5
@@ -7943,6 +7943,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1955006233}
   - component: {fileID: 1955006232}
+  - component: {fileID: 1955006234}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -8030,6 +8031,35 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1955006234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1955006231}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &1962813218
 GameObject:
   m_ObjectHideFlags: 0
@@ -8431,6 +8461,81 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2049525623}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &2051386904
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2051386907}
+  - component: {fileID: 2051386906}
+  - component: {fileID: 2051386905}
+  m_Layer: 0
+  m_Name: FogManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2051386905
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2051386904}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e09885bd0849f544bc7c87063411514, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SilentHillAtmosphere
+  fogColor: {r: 0.62, g: 0.65, b: 0.68, a: 1}
+  ambientSkyColor: {r: 0.28, g: 0.3, b: 0.33, a: 1}
+  ambientGroundColor: {r: 0.1, g: 0.11, b: 0.12, a: 1}
+  fogStart: 4
+  fogEnd: 24
+  playerFlashlight: {fileID: 0}
+  toggleKey: 102
+  flashlightRange: 22
+  flashlightAngle: 48
+  flashlightColor: {r: 1, g: 0.93, b: 0.8, a: 1}
+  flashlightIntensity: 2.6
+  flickeringLamps: []
+  minLampIntensity: 0.2
+  maxLampIntensity: 1.6
+--- !u!114 &2051386906
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2051386904}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5196fb8637fd0234796e02b22c50e4a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PS1FogAndDistance
+  fogColor: {r: 0.68, g: 0.71, b: 0.74, a: 1}
+  fogStartDistance: 8
+  fogEndDistance: 28
+  extraClipBuffer: 4
+--- !u!4 &2051386907
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2051386904}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 30.91822, y: -0, z: 0.09069}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2068617462
 GameObject:
   m_ObjectHideFlags: 0
@@ -8858,3 +8963,4 @@ SceneRoots:
   - {fileID: 2068617464}
   - {fileID: 1912257397}
   - {fileID: 513575287}
+  - {fileID: 2051386907}

@@ -31,7 +31,7 @@ public class Station1_BridgeController : MonoBehaviour
         PlayerCarry carry = FindAnyObjectByType<PlayerCarry>();
         DialogueWindow window = FindAnyObjectByType<DialogueWindow>();
 
-        TrainTravelController[] travels = FindObjectsByType<TrainTravelController>(FindObjectsSortMode.None);
+        TrainTravelController[] travels = FindObjectsByType<TrainTravelController>();
         for (int i = 0; i < travels.Length; i++)
         {
             if (travels[i].fader == null) travels[i].fader = fader;
@@ -39,13 +39,13 @@ public class Station1_BridgeController : MonoBehaviour
             if (travelLever == null) travelLever = travels[i];
         }
 
-        FuelPort[] ports = FindObjectsByType<FuelPort>(FindObjectsSortMode.None);
+        FuelPort[] ports = FindObjectsByType<FuelPort>();
         for (int i = 0; i < ports.Length; i++)
         {
             if (ports[i].carry == null) ports[i].carry = carry;
         }
 
-        DialogueTrigger[] triggers = FindObjectsByType<DialogueTrigger>(FindObjectsSortMode.None);
+        DialogueTrigger[] triggers = FindObjectsByType<DialogueTrigger>();
         for (int i = 0; i < triggers.Length; i++)
         {
             if (triggers[i].window == null) triggers[i].window = window;

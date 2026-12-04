@@ -30,7 +30,7 @@ public class Station2_CrashAndFinaleController : MonoBehaviour
         DialogueWindow window = FindAnyObjectByType<DialogueWindow>();
         monologue = FindAnyObjectByType<MonologueUI>();
 
-        DialogueTrigger[] triggers = FindObjectsByType<DialogueTrigger>(FindObjectsSortMode.None);
+        DialogueTrigger[] triggers = FindObjectsByType<DialogueTrigger>();
         for (int i = 0; i < triggers.Length; i++)
         {
             if (triggers[i].window == null) triggers[i].window = window;
@@ -92,7 +92,6 @@ public class Station2_CrashAndFinaleController : MonoBehaviour
 
         yield return new WaitForSeconds(1.2f);
 
-        // Душевний діалог у поїзді перед катастрофою
         ShowLine("Ліра: Артуре... подивися у вікно. Перший чистий сніг за три роки. Ніякого сірого попелу. Ми справді дісталися вершини...", 5.4f);
         yield return new WaitForSeconds(5.6f);
 
@@ -105,7 +104,6 @@ public class Station2_CrashAndFinaleController : MonoBehaviour
         ShowLine("Артур: Чуєш мене? Ніколи. Навіть якщо весь світ замерзне — я знайду тебе. Тримайся, ми заходимо на стрілку перед станцією—", 4.6f);
         yield return new WaitForSeconds(4.3f);
 
-        // АВАРІЯ: різке затемнення + скрегіт рейок і удар
         if (blackoutOverlay != null) blackoutOverlay.color = Color.black;
         if (WhiteStillGameData.Instance != null) WhiteStillGameData.Instance.PlayTrainCrashSound();
 
@@ -123,7 +121,6 @@ public class Station2_CrashAndFinaleController : MonoBehaviour
 
         yield return new WaitForSeconds(3.0f);
 
-        // Повільне розтухання очей після аварії
         float t = 0f;
         while (t < 1.8f)
         {
@@ -136,14 +133,12 @@ public class Station2_CrashAndFinaleController : MonoBehaviour
 
         if (player != null) player.enabled = true;
 
-        // Артур бачить перевернутий поїзд і порожнє місце Ліри
         ShowLine("Артур: Агх... голова розколюється... Поїзд зійшов із рейок! Вагон перевернуло набік, а Ліри всередині немає...", 4.8f);
         yield return new WaitForSeconds(5.0f);
 
         ShowLine("Артур: ЛІРО! Де ти?! Відгукнись!", 3.8f);
         yield return new WaitForSeconds(4.6f);
 
-        // Тиша, відповіді немає...
         ShowLine("Артур (про себе): Тиша... Ніхто не відповідає. Але на снігу сліди ведуть прямо в будівлю станції. Потрібно її знайти.", 5.8f);
 
         if (WhiteStillGameData.Instance != null)
