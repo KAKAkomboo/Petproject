@@ -49,19 +49,52 @@ public class WhiteStillFullMenuUI : MonoBehaviour
     public TMP_Text hudQuestBodyText;
 
     private string selectedItemId = "";
-    private int currentSpreadIndex = 0; // Індекс розгортки (0 = стор 1-2, 1 = стор 3-4)
+    private int currentSpreadIndex = 0;
+
+    void Awake()
+    {
+        if (tabBtnInventory != null)
+        {
+            tabBtnInventory.onClick.RemoveAllListeners();
+            tabBtnInventory.onClick.AddListener(() => OpenTab(0));
+        }
+        if (tabBtnCassettes != null)
+        {
+            tabBtnCassettes.onClick.RemoveAllListeners();
+            tabBtnCassettes.onClick.AddListener(() => OpenTab(1));
+        }
+        if (tabBtnNotebook != null)
+        {
+            tabBtnNotebook.onClick.RemoveAllListeners();
+            tabBtnNotebook.onClick.AddListener(() => OpenTab(2));
+        }
+        if (closeMenuBtn != null)
+        {
+            closeMenuBtn.onClick.RemoveAllListeners();
+            closeMenuBtn.onClick.AddListener(() => gameObject.SetActive(false));
+        }
+
+        if (useItemBtn != null)
+        {
+            useItemBtn.onClick.RemoveAllListeners();
+            useItemBtn.onClick.AddListener(OnUseSelectedItem);
+        }
+        if (prevPageBtn != null)
+        {
+            prevPageBtn.onClick.RemoveAllListeners();
+            prevPageBtn.onClick.AddListener(() => ChangeSpread(-1));
+        }
+        if (nextPageBtn != null)
+        {
+            nextPageBtn.onClick.RemoveAllListeners();
+            nextPageBtn.onClick.AddListener(() => ChangeSpread(1));
+        }
+
+        gameObject.SetActive(false);
+    }
 
     void Start()
     {
-        if (tabBtnInventory != null) tabBtnInventory.onClick.AddListener(() => OpenTab(0));
-        if (tabBtnCassettes != null) tabBtnCassettes.onClick.AddListener(() => OpenTab(1));
-        if (tabBtnNotebook != null) tabBtnNotebook.onClick.AddListener(() => OpenTab(2));
-        if (closeMenuBtn != null) closeMenuBtn.onClick.AddListener(() => gameObject.SetActive(false));
-
-        if (useItemBtn != null) useItemBtn.onClick.AddListener(OnUseSelectedItem);
-        if (prevPageBtn != null) prevPageBtn.onClick.AddListener(() => ChangeSpread(-1));
-        if (nextPageBtn != null) nextPageBtn.onClick.AddListener(() => ChangeSpread(1));
-
         if (WhiteStillGameData.Instance != null)
         {
             WhiteStillGameData.Instance.OnDataChanged += RefreshAll;
@@ -82,6 +115,10 @@ public class WhiteStillFullMenuUI : MonoBehaviour
             if (hudQuestHeaderText != null) hudQuestHeaderText.text = WhiteStillGameData.Instance.currentQuestTitle;
             if (hudQuestBodyText != null) hudQuestBodyText.text = WhiteStillGameData.Instance.currentQuestDesc;
         }
+
+        if (Input.GetKeyDown(KeyCode.Alpha1)) OpenTab(0);
+        if (Input.GetKeyDown(KeyCode.Alpha2)) OpenTab(1);
+        if (Input.GetKeyDown(KeyCode.Alpha3)) OpenTab(2);
     }
 
     public void OpenTab(int index)
@@ -286,7 +323,6 @@ public class WhiteStillFullMenuUI : MonoBehaviour
         }
     }
 
-    // --- ЩОДЕННИК НА 2 РОЗГОРНУТІ СТОРІНКИ ---
     void RefreshNotebook(WhiteStillGameData db)
     {
         int totalPages = db.notebookPages.Count;
@@ -298,13 +334,11 @@ public class WhiteStillFullMenuUI : MonoBehaviour
         int leftIdx = currentSpreadIndex * 2;
         int rightIdx = leftIdx + 1;
 
-        // Ліва сторінка
         NotebookPage leftP = db.notebookPages[leftIdx];
         if (leftPageDateText != null) leftPageDateText.text = leftP.dateAndStation;
         if (leftPageTitleText != null) leftPageTitleText.text = leftP.title;
         if (leftPageBodyText != null) leftPageBodyText.text = leftP.content;
 
-        // Права сторінка (якщо є)
         if (rightIdx < totalPages)
         {
             NotebookPage rightP = db.notebookPages[rightIdx];
