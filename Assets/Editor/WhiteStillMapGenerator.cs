@@ -25,7 +25,7 @@ public static class WhiteStillMapGenerator
         bool ok = EditorUtility.DisplayDialog(
             "Генерація Головного Меню, Station1 та Station2",
             "Будуть створені/оновлені:\n\n" +
-            "• Assets/Scenes/MainMenu.unity (Головне меню: Почати, Продовжити, Налаштування, Кредити, Вийти)\n" +
+            "• Assets/Scenes/MainMenu.unity (Головне меню у стилі MGS3 з 3D-діорамою поїзда й персонажів)\n" +
             "• Assets/Scenes/Station1.unity (2-га локація з прохідним вагоном з Лірою, рацією та стрілкою)\n" +
             "• Assets/Scenes/Station2.unity (Фінал з аварією поїзда, ключем і залом Куратора)\n\n" +
             "Твій Train_Hub НЕ буде перезаписаний!",
@@ -50,15 +50,13 @@ public static class WhiteStillMapGenerator
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
 
-        string hub = "Assets/Scenes/Train_Hub.unity";
-        if (System.IO.File.Exists(hub))
-            EditorSceneManager.OpenScene(hub);
+        EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity");
 
         EditorUtility.DisplayDialog("Готово!",
-            "MainMenu, Station1 та Station2 успішно згенеровані!\n\n" +
-            "Щоб у твоїй 1-й сцені (Train_Hub) теж працювала пауза по ESC та автозбереження — натисни в меню:\n" +
+            "Сцену MainMenu (у стилі MGS3) відкрито! Можеш одразу натиснути Play, щоб перевірити головне меню.\n\n" +
+            "Не забудь також відкрити Train_Hub і натиснути:\n" +
             "Tools -> 2. Add Pause (ESC) & AutoSave to Current Scene.",
-            "Чудово!");
+            "Супер!");
     }
 
     [MenuItem("Tools/2. Add Pause (ESC) & AutoSave to Current Scene")]
@@ -89,22 +87,23 @@ public static class WhiteStillMapGenerator
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
+        Color solidBg = new Color(0.18f, 0.19f, 0.16f, 1.0f);
+        RenderSettings.fog = false;
+
         GameObject camGo = new GameObject("Main Camera");
         Camera cam = camGo.AddComponent<Camera>();
         cam.clearFlags = CameraClearFlags.SolidColor;
-        cam.backgroundColor = new Color(0.05f, 0.06f, 0.07f);
+        cam.backgroundColor = solidBg;
         camGo.tag = "MainCamera";
 
         GameObject menuGo = new GameObject("MainMenuController");
         MainMenuUI ui = menuGo.AddComponent<MainMenuUI>();
         ui.firstLevelSceneName = "Train_Hub";
+        ui.solidBackgroundColor = solidBg;
 
         SaveScene("MainMenu");
     }
 
-    // =========================================================================
-    //  STATION 1 (2-ГА ЛОКАЦІЯ — ШИРОКІ КОРИДОРИ + ПРОХІДНИЙ ПОЇЗД З ЛІРОЮ)
-    // =========================================================================
     static void BuildStation1_Bridge()
     {
         string sceneName = "Station1";
@@ -282,9 +281,6 @@ public static class WhiteStillMapGenerator
         return travel;
     }
 
-    // =========================================================================
-    //  STATION 2 (3-ТЯ ФІНАЛЬНА ЛОКАЦІЯ — АВАРІЯ, ПОШУК КЛЮЧА, ЗАЛ КУРАТОРА)
-    // =========================================================================
     static void BuildStation2_Finale()
     {
         string sceneName = "Station2";
