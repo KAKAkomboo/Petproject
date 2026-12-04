@@ -10,7 +10,6 @@ using UnityEngine.SceneManagement;
 
 public static class WhiteStillMapGenerator
 {
-    // Збільшений масштаб S = 0.032f (+60% ширини всіх коридорів, кімнат та проходів!)
     const float S = 0.032f;
     const float WallThick = 0.36f;
     const float WallH = 4.2f;
@@ -20,16 +19,17 @@ public static class WhiteStillMapGenerator
     static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
     static Transform wallsT, floorsT, trackT, propsT, itemsT, actorsT;
 
-    [MenuItem("Tools/Generate Station1 & Station2 Maps (From SVG)")]
-    public static void GenerateMaps()
+    [MenuItem("Tools/1. Generate MainMenu, Station1 & Station2")]
+    public static void GenerateAllMenusAndMaps()
     {
         bool ok = EditorUtility.DisplayDialog(
-            "Генерація мап Station1 та Station2",
-            "Будуть створені/оновлені сцени з розширеними коридорами, прохідним вагоном з Лірою та новими діалогами:\n\n" +
-            "• Assets/Scenes/Station1.unity (2-га локація: Міст, прохідний вагон з Лірою, два яруси, стрілка + паливо)\n" +
-            "• Assets/Scenes/Station2.unity (Фінал: Аварія поїзда, пошук ключа, зал Куратора й Ліри)\n\n" +
-            "Сцена Train_Hub (1-ша локація) НЕ буде змінена!",
-            "Згенерувати Station1 і Station2",
+            "Генерація Головного Меню, Station1 та Station2",
+            "Будуть створені/оновлені:\n\n" +
+            "• Assets/Scenes/MainMenu.unity (Головне меню: Почати, Продовжити, Налаштування, Кредити, Вийти)\n" +
+            "• Assets/Scenes/Station1.unity (2-га локація з прохідним вагоном з Лірою, рацією та стрілкою)\n" +
+            "• Assets/Scenes/Station2.unity (Фінал з аварією поїзда, ключем і залом Куратора)\n\n" +
+            "Твій Train_Hub НЕ буде перезаписаний!",
+            "Згенерувати все",
             "Скасувати");
 
         if (!ok) return;
@@ -42,8 +42,10 @@ public static class WhiteStillMapGenerator
 
         DialogueImporter.ImportAll();
 
+        BuildMainMenuScene();
         BuildStation1_Bridge();
         BuildStation2_Finale();
+        EnsureBuildOrder();
 
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
@@ -53,9 +55,51 @@ public static class WhiteStillMapGenerator
             EditorSceneManager.OpenScene(hub);
 
         EditorUtility.DisplayDialog("Готово!",
-            "Мапи Station1 та Station2 згенеровані з широкими коридорами, вагоном з Лірою всередині та новими діалогами!\n\n" +
-            "Підказка для Train_Hub: якщо хочеш, щоб у Train_Hub теж можна було зайти у вагон до Ліри — просто прибери суцільний колайдер із корпусу поїзда і постав капсулу Ліри всередину.",
-            "Супер!");
+            "MainMenu, Station1 та Station2 успішно згенеровані!\n\n" +
+            "Щоб у твоїй 1-й сцені (Train_Hub) теж працювала пауза по ESC та автозбереження — натисни в меню:\n" +
+            "Tools -> 2. Add Pause (ESC) & AutoSave to Current Scene.",
+            "Чудово!");
+    }
+
+    [MenuItem("Tools/2. Add Pause (ESC) & AutoSave to Current Scene")]
+    public static void AddPauseAndSaveToCurrentScene()
+    {
+        if (UnityEngine.Object.FindAnyObjectByType<PauseMenuController>() == null)
+        {
+            GameObject p = new GameObject("PauseMenuController");
+            p.AddComponent<PauseMenuController>();
+        }
+        if (UnityEngine.Object.FindAnyObjectByType<LevelAutoSaveHook>() == null)
+        {
+            GameObject s = new GameObject("LevelAutoSaveHook");
+            s.AddComponent<LevelAutoSaveHook>();
+        }
+
+        Scene active = SceneManager.GetActiveScene();
+        EditorSceneManager.MarkSceneDirty(active);
+        EditorSceneManager.SaveScene(active);
+        EnsureBuildOrder();
+
+        EditorUtility.DisplayDialog("Підключено!",
+            "У сцену '" + active.name + "' додано меню паузи (ESC з попередженням про збереження) та автозбереження при переході на локацію!",
+            "ОК");
+    }
+
+    static void BuildMainMenuScene()
+    {
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+        GameObject camGo = new GameObject("Main Camera");
+        Camera cam = camGo.AddComponent<Camera>();
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = new Color(0.05f, 0.06f, 0.07f);
+        camGo.tag = "MainCamera";
+
+        GameObject menuGo = new GameObject("MainMenuController");
+        MainMenuUI ui = menuGo.AddComponent<MainMenuUI>();
+        ui.firstLevelSceneName = "Train_Hub";
+
+        SaveScene("MainMenu");
     }
 
     // =========================================================================
@@ -72,7 +116,6 @@ public static class WhiteStillMapGenerator
         Material upperMat = Mat("Floor_Upper", new Color(0.41f, 0.43f, 0.46f));
         Material railMat = Mat("Railing", new Color(0.56f, 0.56f, 0.60f));
 
-        // Ярус 1
         Slab("Room_Line", 100, 520, 1750, 260, 0.05f, 0.05f, floorMat, false);
         Slab("Room_Corridor_North", 800, 340, 850, 180, 0.05f, 0.05f, floorMat, false);
         Slab("Room_West_Storage", 350, 780, 450, 370, 0.05f, 0.05f, floorMat, false);
@@ -84,23 +127,19 @@ public static class WhiteStillMapGenerator
         for (int i = 0; i < StationLayouts.L2Track.Length; i++)
             Track(StationLayouts.L2Track[i], "Track");
 
-        // ПРОХІДНИЙ ПОЇЗД НА КОЛІЇ (можна зайти всередину, там сидить Ліра і стоїть важіль!)
         TrainTravelController lever = BuildEnterableTrainWithLira(420, 650, "Station2");
 
-        // Ярус 2
         Slab("F2_Strip_North", 1650, 200, 470, 60, UpperH, 0.3f, upperMat, true);
         Slab("F2_RightOfStairsA", 1850, 260, 270, 260, UpperH, 0.3f, upperMat, true);
         Slab("F2_ControlRoom", 1650, 520, 470, 420, UpperH, 0.3f, upperMat, true);
         Slab("F2_RightOfStairsB", 1920, 940, 200, 260, UpperH, 0.3f, upperMat, true);
         Slab("F2_LandingSouth", 1650, 1140, 270, 60, UpperH, 0.3f, upperMat, true);
 
-        // Широкі сходи на 2-й поверх
         Ramp("Stairs_North_A", P(1650, 390, 0f), P(1850, 390, UpperH), 6.2f, floorMat);
         Ramp("Stairs_South_B", P(1785, 940, 0f), P(1785, 1140, UpperH), 6.2f, floorMat);
 
         Walls(StationLayouts.L2F2Walls, UpperH, 3.1f, wallMat, "F2_Wall");
 
-        // Огородження сходових прорізів на 2-му поверсі
         Wall(1650, 260, 1850, 260, UpperH, 1.0f, railMat, "Rail_StairsA");
         Wall(1650, 940, 1920, 940, UpperH, 1.0f, railMat, "Rail_StairsB_N");
         Wall(1920, 940, 1920, 1140, UpperH, 1.0f, railMat, "Rail_StairsB_E");
@@ -111,16 +150,16 @@ public static class WhiteStillMapGenerator
         Pillar(2090, 1170);
         Pillar(1985, 1170);
 
-        // Укриття в диспетчерській (2-й поверх)
         Cover("Cover_ControlRoom_F2", 1860, 580, 180, 90, UpperH, 1.3f, coverMat);
 
         BakeNavMesh(sceneName);
 
-        // Спавн гравця біля входу у вагон
         Transform spawn = Spawn(220, 650, 0f, 90f);
         GameObject setup = new GameObject("SceneSetup");
         PlayerSpawner spawner = setup.AddComponent<PlayerSpawner>();
         spawner.spawnPoint = spawn;
+        setup.AddComponent<LevelAutoSaveHook>();
+        setup.AddComponent<PauseMenuController>();
 
         GameObject music = new GameObject("SceneMusic");
         music.AddComponent<SceneMusic>();
@@ -129,7 +168,6 @@ public static class WhiteStillMapGenerator
         Station1_BridgeController bridge = ctrlGo.AddComponent<Station1_BridgeController>();
         bridge.travelLever = lever;
 
-        // Паливний бак біля локомотива
         GameObject tankGo = Cube(propsT, "FuelTank", P(595, 585, 0.75f), new Vector3(0.9f, 1.2f, 0.6f),
             Quaternion.identity, Mat("FuelTank", new Color(0.2f, 0.35f, 0.55f)), true);
         FuelPort port = tankGo.AddComponent<FuelPort>();
@@ -137,15 +175,12 @@ public static class WhiteStillMapGenerator
         port.requiredCanisters = 2;
         tankGo.AddComponent<Station1FuelBridge>();
 
-        // NPC Марк (старий обхідник у західній кімнаті)
         Npc("Mark", 650, 860, 0f, new Color(0.88f, 0.52f, 0.16f), LoadDialogue("Mark"), "Поговорити з Марком");
 
-        // Вороги
         Enemy("Whisperer", 1560, 440, 0f);
         Enemy("Sculptor", 1560, 850, 0f);
         Enemy("Whisperer", 1780, 720, UpperH);
 
-        // Предмети Ярус 1
         Medkit("Medkit_F1", 450, 1070, 0f);
         AdaptedItem("SwitchLever_Item", 620, 1070, 0f, WhiteStillItemAdapter.AdapterType.SwitchLever,
             "lever_switch", "Важіль стрілочного переводу",
@@ -154,7 +189,6 @@ public static class WhiteStillMapGenerator
         Canister("FuelCanister_F1", 890, 870, 0f);
         AmmoBox("AmmoBox_BridgeStart", 260, 720, 0f);
 
-        // Предмети Ярус 2
         Medkit("Medkit_F2", 1980, 310, UpperH);
         Canister("FuelCanister_F2", 2040, 1080, UpperH);
         AdaptedItem("Cassette_Bridge", 2040, 810, UpperH, WhiteStillItemAdapter.AdapterType.Cassette,
@@ -162,7 +196,6 @@ public static class WhiteStillMapGenerator
             "Запис чергового: «Південна гілка обвалилася в Море Попелу. Щоб пустити потяг на північ, переведіть стрілку на другому ярусі. Важіль ми сховали в західній коморі внизу, щоб солдати Куратора не відрізали шлях...»",
             "Icon_Cassette");
 
-        // Стрілочний пост на 2-му поверсі
         GameObject postGo = Cube(propsT, "SwitchPost", P(2030, 940, UpperH + 0.75f), new Vector3(1.3f, 1.5f, 0.65f),
             Quaternion.identity, Mat("SwitchPost", new Color(0.85f, 0.68f, 0.12f)), true);
         SwitchPost post = postGo.AddComponent<SwitchPost>();
@@ -173,7 +206,6 @@ public static class WhiteStillMapGenerator
         SaveScene(sceneName);
     }
 
-    // Будує поїзд із широким салоном, відкритими дверима, сходинкою, Лірою всередині та важелем відправлення
     static TrainTravelController BuildEnterableTrainWithLira(float centerX, float centerY, string nextScene)
     {
         GameObject trainRoot = new GameObject("EnterableTrain_Station1");
@@ -188,7 +220,6 @@ public static class WhiteStillMapGenerator
         float width = 3.4f;
         float floorY = 0.45f;
 
-        // Підлога салону + сходинка для зручного входу
         Cube(trainRoot.transform, "Train_Floor", center + new Vector3(0f, floorY, 0f),
             new Vector3(len, 0.2f, width), Quaternion.identity, floorMat, true);
         Cube(trainRoot.transform, "Train_StepSouth", center + new Vector3(-2.6f, 0.22f, -width * 0.5f - 0.35f),
@@ -196,17 +227,14 @@ public static class WhiteStillMapGenerator
         Cube(trainRoot.transform, "Train_StepNorth", center + new Vector3(-2.6f, 0.22f, width * 0.5f + 0.35f),
             new Vector3(2.2f, 0.2f, 0.7f), Quaternion.identity, floorMat, true);
 
-        // Дах
         Cube(trainRoot.transform, "Train_Roof", center + new Vector3(0f, floorY + 2.8f, 0f),
             new Vector3(len, 0.2f, width), Quaternion.identity, bodyMat, false);
 
-        // Задня та передня (кабіна локомотива) стінки
         Cube(trainRoot.transform, "Train_BackWall", center + new Vector3(-len * 0.5f, floorY + 1.4f, 0f),
             new Vector3(0.2f, 2.8f, width), Quaternion.identity, bodyMat, true);
         Cube(trainRoot.transform, "Train_Nose", center + new Vector3(len * 0.5f + 1.4f, floorY + 1.3f, 0f),
             new Vector3(2.8f, 2.7f, width), Quaternion.identity, bodyMat, true);
 
-        // Бічні стіни з широкими дверними отворами по обидва боки (x = -2.6f відкрито для входу!)
         Cube(trainRoot.transform, "Train_WallS_Right", center + new Vector3(1.6f, floorY + 1.4f, -width * 0.5f),
             new Vector3(7.6f, 2.8f, 0.18f), Quaternion.identity, bodyMat, true);
         Cube(trainRoot.transform, "Train_WallS_Left", center + new Vector3(-4.7f, floorY + 1.4f, -width * 0.5f),
@@ -217,13 +245,11 @@ public static class WhiteStillMapGenerator
         Cube(trainRoot.transform, "Train_WallN_Left", center + new Vector3(-4.7f, floorY + 1.4f, width * 0.5f),
             new Vector3(2.1f, 2.8f, 0.18f), Quaternion.identity, bodyMat, true);
 
-        // Лавки в салоні
         Cube(trainRoot.transform, "Seat_Lira", center + new Vector3(0.5f, floorY + 0.35f, 1.05f),
             new Vector3(2.4f, 0.5f, 0.8f), Quaternion.identity, seatMat, true);
         Cube(trainRoot.transform, "Seat_Opposite", center + new Vector3(0.5f, floorY + 0.35f, -1.05f),
             new Vector3(2.4f, 0.5f, 0.8f), Quaternion.identity, seatMat, true);
 
-        // Тепле світло всередині вагона
         GameObject lightObj = new GameObject("Train_InteriorLight");
         lightObj.transform.SetParent(trainRoot.transform, false);
         lightObj.transform.position = center + new Vector3(0.5f, floorY + 2.3f, 0f);
@@ -233,7 +259,6 @@ public static class WhiteStillMapGenerator
         l.range = 8.5f;
         l.intensity = 2.2f;
 
-        // ЛІРА ВСЕРЕДИНІ ВАГОНА (можна підійти й поговорити!)
         GameObject liraGo = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         liraGo.name = "NPC_Lira_InTrain";
         liraGo.transform.SetParent(trainRoot.transform, false);
@@ -245,7 +270,6 @@ public static class WhiteStillMapGenerator
         liraDlg.prompt = "Поговорити з Лірою";
         liraDlg.onlyOnce = false;
 
-        // Важіль відправлення у передній частині салону (кабіна машиніста)
         GameObject leverGo = Cube(trainRoot.transform, "TravelLever", center + new Vector3(4.5f, floorY + 0.7f, 0f),
             new Vector3(0.45f, 1.2f, 0.35f), Quaternion.identity, Mat("Lever", new Color(0.78f, 0.16f, 0.16f)), true);
         TrainTravelController travel = leverGo.AddComponent<TrainTravelController>();
@@ -271,7 +295,6 @@ public static class WhiteStillMapGenerator
         Material coverMat = Mat("Cover_Rust", new Color(0.42f, 0.25f, 0.18f));
         Material railMat = Mat("Railing", new Color(0.55f, 0.56f, 0.60f));
 
-        // Просторі зали станції «Нульовий Меридіан»
         Slab("Room_Apse_Core", 580, 200, 1040, 250, 0.05f, 0.05f, floorMat, false);
         Slab("Room_Apse_Top", 700, 80, 800, 120, 0.05f, 0.05f, floorMat, false);
         Slab("Room_MainHall_And_Wings", 320, 450, 1560, 510, 0.05f, 0.05f, floorMat, false);
@@ -283,12 +306,10 @@ public static class WhiteStillMapGenerator
         for (int i = 0; i < StationLayouts.L3Track.Length; i++)
             Track(StationLayouts.L3Track[i], "Track");
 
-        // Укриття
         Cover("Cover_Apse_Left", 680, 250, 150, 90, 0f, 1.3f, coverMat);
         Cover("Cover_Platform_West", 740, 1010, 140, 50, 0f, 1.1f, coverMat);
         Cover("Cover_Platform_East", 1320, 1010, 140, 50, 0f, 1.1f, coverMat);
 
-        // 1. Цілий інтер'єр вагона для душевної розмови з Лірою до аварії
         GameObject intactTrain = new GameObject("IntactTrain_Cutscene");
         intactTrain.transform.SetParent(propsT, false);
         Cube(intactTrain.transform, "CabinFloor", P(1150, 1210, 0.2f), new Vector3(10.0f, 0.2f, 3.0f), Quaternion.identity, Mat("Train_Floor", new Color(0.25f, 0.22f, 0.20f)), true);
@@ -302,7 +323,6 @@ public static class WhiteStillMapGenerator
         liraSeat.transform.position = P(1190, 1210, 1.25f);
         liraSeat.GetComponent<Renderer>().sharedMaterial = Mat("NPC_Lira", new Color(0.16f, 0.38f, 0.78f));
 
-        // 2. Перевернутий поїзд після аварії (Ліри всередині немає!)
         GameObject wreckedTrain = new GameObject("WreckedTrain_AfterCrash");
         wreckedTrain.transform.SetParent(propsT, false);
         Cube(wreckedTrain.transform, "WreckedBody", P(1175, 1210, 1.55f), new Vector3(10.5f, 3.4f, 2.6f),
@@ -321,6 +341,8 @@ public static class WhiteStillMapGenerator
         GameObject setup = new GameObject("SceneSetup");
         PlayerSpawner spawner = setup.AddComponent<PlayerSpawner>();
         spawner.spawnPoint = wakePt.transform;
+        setup.AddComponent<LevelAutoSaveHook>();
+        setup.AddComponent<PauseMenuController>();
 
         GameObject music = new GameObject("SceneMusic");
         music.AddComponent<SceneMusic>();
@@ -332,7 +354,6 @@ public static class WhiteStillMapGenerator
         finaleCtrl.playerSeatPoint = seatPt.transform;
         finaleCtrl.crashWakeUpPoint = wakePt.transform;
 
-        // ЗАМКНЕНІ ДВЕРІ У ГОЛОВНИЙ ЗАЛ БОСА (x: 920..1080, y = 450)
         GameObject doorPivot = new GameObject("CuratorHallDoor_Pivot");
         doorPivot.transform.SetParent(propsT, false);
         doorPivot.transform.position = P(920, 450, 0f);
@@ -346,21 +367,17 @@ public static class WhiteStillMapGenerator
         lockedDoor.requiredKeyId = "curator_hall_key";
         lockedDoor.doorPivot = doorPivot.transform;
 
-        // Вороги
         Enemy("Whisperer", 1380, 320, 0f);
         Enemy("Whisperer", 1770, 530, 0f);
 
-        // NPC Куратор та Ліра у головному залі за замкненими дверима
         Npc("Curator", 950, 155, 0f, new Color(0.12f, 0.12f, 0.16f), LoadDialogue("Act3_Final"), "Поговорити з Куратором");
         Npc("Lira", 1060, 165, 0f, new Color(0.16f, 0.38f, 0.78f), null, "");
 
-        // КЛЮЧ ВІД ГОЛОВНОГО ЗАЛУ (у правому приміщенні за ворогом)
         AdaptedItem("CuratorHallKey_Item", 1500, 585, 0f, WhiteStillItemAdapter.AdapterType.HallKey,
             "curator_hall_key", "Ключ від головного залу (Апсида)",
             "Важкий латунний ключ із биркою «Зал ретрансляції №1». Відмикає двері, за якими Куратор тримає Ліру.",
             "Icon_Key");
 
-        // Інші предмети
         Medkit("Medkit_Finale_1", 1740, 790, 0f);
         AdaptedItem("Gift_WestWing", 420, 580, 0f, WhiteStillItemAdapter.AdapterType.GiftForLira,
             "gift_lira", "Подарунок для Ліри",
@@ -371,9 +388,6 @@ public static class WhiteStillMapGenerator
         SaveScene(sceneName);
     }
 
-    // =========================================================================
-    //  ДОПОМІЖНІ МЕТОДИ ГЕНЕРАЦІЇ
-    // =========================================================================
     static void BeginScene(string key, Color ground, Color fog, float density, float sunIntensity)
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -418,17 +432,24 @@ public static class WhiteStillMapGenerator
         Scene scene = SceneManager.GetActiveScene();
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, path);
-        AddToBuildSettings(path);
     }
 
-    static void AddToBuildSettings(string path)
+    static void EnsureBuildOrder()
     {
-        List<EditorBuildSettingsScene> list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-        for (int i = 0; i < list.Count; i++)
+        string[] orderedPaths = new[]
         {
-            if (list[i].path == path) return;
+            "Assets/Scenes/MainMenu.unity",
+            "Assets/Scenes/Train_Hub.unity",
+            "Assets/Scenes/Station1.unity",
+            "Assets/Scenes/Station2.unity"
+        };
+
+        List<EditorBuildSettingsScene> list = new List<EditorBuildSettingsScene>();
+        for (int i = 0; i < orderedPaths.Length; i++)
+        {
+            if (System.IO.File.Exists(orderedPaths[i]))
+                list.Add(new EditorBuildSettingsScene(orderedPaths[i], true));
         }
-        list.Add(new EditorBuildSettingsScene(path, true));
         EditorBuildSettings.scenes = list.ToArray();
     }
 
@@ -465,11 +486,10 @@ public static class WhiteStillMapGenerator
 
     static Type FindType(string fullName)
     {
-        Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
-        for (int i = 0; i < assemblies.Length; i++)
+        var types = TypeCache.GetTypesDerivedFrom<Component>();
+        for (int i = 0; i < types.Count; i++)
         {
-            Type t = assemblies[i].GetType(fullName);
-            if (t != null) return t;
+            if (types[i].FullName == fullName) return types[i];
         }
         return null;
     }

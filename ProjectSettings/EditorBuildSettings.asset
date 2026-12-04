@@ -5,9 +5,9 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 0
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 7f4fe12756b2c684888c9a23697a4405
   - enabled: 1
     path: Assets/Scenes/Train_Hub.unity
     guid: c9c00a87c598e0445828a215f7a084d5
