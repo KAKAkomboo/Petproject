@@ -181,6 +181,11 @@ public class WhiteStillUIStyler
             rt.sizeDelta = new Vector2(1100f, 210f);
             ApplyPanelStyle(dlg.gameObject, spPanel);
 
+            DialogueLayoutFixer fixer = dlg.GetComponent<DialogueLayoutFixer>();
+            if (fixer == null) fixer = dlg.gameObject.AddComponent<DialogueLayoutFixer>();
+            fixer.buttonNormalSprite = spBtnNorm;
+            fixer.buttonActiveSprite = spBtnAct;
+
             // Нормальні широкі кнопки вибору в правій частині діалогу або стовпчиком
             Button[] dlgBtns = dlg.GetComponentsInChildren<Button>(true);
             for (int b = 0; b < dlgBtns.Length; b++)
