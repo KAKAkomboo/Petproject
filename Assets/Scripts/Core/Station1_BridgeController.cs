@@ -9,11 +9,11 @@ public class Station1_BridgeController : MonoBehaviour
 
     [Header("Візуал розгалуження колії")]
     public Transform switchRailBlades;
-    public Vector3 switchedBladeEuler = new Vector3(0f, 12f, 0f);
+    public Vector3 switchedBladeEuler = new Vector3(0f, 14f, 0f);
 
     [Header("Туман")]
     public Color fogColor = new Color(0.48f, 0.49f, 0.52f);
-    public float fogDensity = 0.02f;
+    public float fogDensity = 0.016f;
 
     private int filledCanisters = 0;
     private bool switchDone = false;
@@ -69,21 +69,28 @@ public class Station1_BridgeController : MonoBehaviour
 
     IEnumerator IntroRadioSequence()
     {
-        yield return new WaitForSeconds(1.2f);
+        yield return new WaitForSeconds(1.1f);
 
         MonologueUI m = FindAnyObjectByType<MonologueUI>();
         if (m != null)
         {
-            m.Show("Ліра (по рації): Артуре, чуєш мене? Стрілка попереду заклинила і веде в обвал! Потрібно вручну перемкнути колію на іншу гілку й дозаправити тепловоз.", 6.5f);
+            m.Show("Ліра (по рації): Артуре, чуєш мене? Ми зупинилися перед Мостом над Морем Попелу. Стрілка попереду заклинила і веде прямо в обвал!", 6.2f);
         }
 
         UpdateCombinedQuest(false);
+
+        yield return new WaitForSeconds(6.5f);
+
+        if (m != null)
+        {
+            m.Show("Ліра (по рації): Потрібно перемкнути колію на північну гілку й дозаправити тепловоз. Я чекаю тебе всередині вагона — двері відчинені, заходь, якщо знадобиться перепочити.", 6.5f);
+        }
 
         yield return new WaitForSeconds(6.8f);
 
         if (m != null)
         {
-            m.Show("Ліра (по рації): Будь обережний у цих коридорах... У тумані хтось ходить. Удачі, я чекаю біля пульта в кабіні.", 5.5f);
+            m.Show("Ліра (по рації): Будь дуже обережний у цих коридорах... У тумані блукають тіні. Удачі, Артуре.", 5.2f);
         }
     }
 
@@ -107,8 +114,22 @@ public class Station1_BridgeController : MonoBehaviour
             );
         }
 
+        StartCoroutine(SwitchSuccessRadio());
         UpdateCombinedQuest(true);
         CheckAllConditions();
+    }
+
+    IEnumerator SwitchSuccessRadio()
+    {
+        yield return new WaitForSeconds(1.4f);
+        MonologueUI m = FindAnyObjectByType<MonologueUI>();
+        if (m != null)
+        {
+            if (filledCanisters < requiredCanisters)
+                m.Show("Ліра (по рації): Я чула цей гуркіт! Семафор засвітився зеленим, колію перемкнуто! Тепер залишилося знайти паливо для поїзда.", 5.8f);
+            else
+                m.Show("Ліра (по рації): Колію перемкнуто і бак повний! Повертайся до мене у вагон, вирушаємо на вершину!", 5.5f);
+        }
     }
 
     public void RegisterCanisterDelivered()
@@ -134,7 +155,7 @@ public class Station1_BridgeController : MonoBehaviour
             : "МІСТ НАД МОРЕМ ПОПЕЛУ";
 
         string desc = (switchDone && filledCanisters >= requiredCanisters)
-            ? "Колію перемкнуто, бак повний! Повернися до поїзда і потягни важіль відправлення."
+            ? "Колію перемкнуто, бак повний! Зайди у вагон до Ліри і потягни важіль відправлення."
             : switchLine + "\n" + fuelLine;
 
         if (WhiteStillGameData.Instance != null)

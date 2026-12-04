@@ -12,7 +12,7 @@ public class Station2_CrashAndFinaleController : MonoBehaviour
 
     [Header("Атмосфера фіналу")]
     public Color fogColor = new Color(0.78f, 0.82f, 0.88f);
-    public float fogDensity = 0.012f;
+    public float fogDensity = 0.011f;
 
     private PlayerController player;
     private MonologueUI monologue;
@@ -26,7 +26,6 @@ public class Station2_CrashAndFinaleController : MonoBehaviour
 
     void SetupReferences()
     {
-        ScreenFader fader = FindAnyObjectByType<ScreenFader>();
         player = FindAnyObjectByType<PlayerController>();
         DialogueWindow window = FindAnyObjectByType<DialogueWindow>();
         monologue = FindAnyObjectByType<MonologueUI>();
@@ -94,17 +93,17 @@ public class Station2_CrashAndFinaleController : MonoBehaviour
         yield return new WaitForSeconds(1.2f);
 
         // Душевний діалог у поїзді перед катастрофою
-        ShowLine("Ліра: Артуре... подивись у вікно. Сніг чистий. Ніякого попелу. Ми майже дісталися вершини.", 5.0f);
-        yield return new WaitForSeconds(5.2f);
+        ShowLine("Ліра: Артуре... подивися у вікно. Перший чистий сніг за три роки. Ніякого сірого попелу. Ми справді дісталися вершини...", 5.4f);
+        yield return new WaitForSeconds(5.6f);
 
-        ShowLine("Артур: Я ж обіцяв, що вивезу тебе звідти. Ще кілька хвилин — і Білий Штиль залишиться внизу, за хмарами.", 5.0f);
-        yield return new WaitForSeconds(5.2f);
+        ShowLine("Артур: Я ж обіцяв, що вивезу тебе. Ще пара хвилин до перону «Нульового Меридіана» — і Білий Штиль залишиться далеко внизу, під хмарами.", 5.6f);
+        yield return new WaitForSeconds(5.8f);
 
-        ShowLine("Ліра: Якщо раптом я знову почну забувати... обіцяй, що не залишиш мене на тій станції. Ти — єдине, що в мене лишилося.", 5.8f);
-        yield return new WaitForSeconds(6.0f);
+        ShowLine("Ліра (тихо, зі сльозами): Знаєш, чого я боялася найбільше? Не темряви. Я боялася прокинутися і не згадати, як звучить твій сміх... Пообіцяй, що якщо туман спробує забрати мене — ти не відпустиш мою руку.", 6.8f);
+        yield return new WaitForSeconds(7.0f);
 
-        ShowLine("Артур: Чуєш мене? Я ніколи тебе не віддам. Тримайся за поручень, зараз буде крутий підйом—", 4.0f);
-        yield return new WaitForSeconds(3.6f);
+        ShowLine("Артур: Чуєш мене? Ніколи. Навіть якщо весь світ замерзне — я знайду тебе. Тримайся, ми заходимо на стрілку перед станцією—", 4.6f);
+        yield return new WaitForSeconds(4.3f);
 
         // АВАРІЯ: різке затемнення + скрегіт рейок і удар
         if (blackoutOverlay != null) blackoutOverlay.color = Color.black;
@@ -122,7 +121,7 @@ public class Station2_CrashAndFinaleController : MonoBehaviour
             if (cc != null) cc.enabled = true;
         }
 
-        yield return new WaitForSeconds(2.8f);
+        yield return new WaitForSeconds(3.0f);
 
         // Повільне розтухання очей після аварії
         float t = 0f;
@@ -138,14 +137,14 @@ public class Station2_CrashAndFinaleController : MonoBehaviour
         if (player != null) player.enabled = true;
 
         // Артур бачить перевернутий поїзд і порожнє місце Ліри
-        ShowLine("Артур: Агх... голова... Поїзд зійшов із колії! Вагон перевернуло...", 4.2f);
-        yield return new WaitForSeconds(4.4f);
+        ShowLine("Артур: Агх... голова розколюється... Поїзд зійшов із рейок! Вагон перевернуло набік, а Ліри всередині немає...", 4.8f);
+        yield return new WaitForSeconds(5.0f);
 
         ShowLine("Артур: ЛІРО! Де ти?! Відгукнись!", 3.8f);
-        yield return new WaitForSeconds(4.5f);
+        yield return new WaitForSeconds(4.6f);
 
         // Тиша, відповіді немає...
-        ShowLine("Артур (тихо): Тиша... Нікого. Сліди на снігу ведуть прямо до будівлі станції. Потрібно її знайти.", 5.5f);
+        ShowLine("Артур (про себе): Тиша... Ніхто не відповідає. Але на снігу сліди ведуть прямо в будівлю станції. Потрібно її знайти.", 5.8f);
 
         if (WhiteStillGameData.Instance != null)
         {
@@ -153,12 +152,12 @@ public class Station2_CrashAndFinaleController : MonoBehaviour
                 "note_station2_crash",
                 "ЗАПИС #04 // ПІДНІЖЖЯ НУЛЬОВОГО МЕРИДІАНА",
                 "Сходження з рейок",
-                "Перед самим пероном колія була підірвана або зірвана. Поїзд перевернувся, а двері вагона вибито назовні. Ліри всередині немає. На свіжому снігу — сліди важких черевиків, що ведуть до головного залу метеостанції."
+                "Перед самим пероном колія була зірвана. Поїзд перевернувся, а двері вагона вибито назовні. Ліри всередині немає. На свіжому снігу — сліди, що ведуть до головного залу метеостанції."
             );
             WhiteStillGameData.Instance.SetQuest(
                 "q_final_find_lira",
                 "ЗНАЙТИ ЛІРУ",
-                "Ліра зникла після аварії поїзда. Обшукай станцію, знайди ключ від головного залу та врятуй її."
+                "Ліра зникла після аварії поїзда. Обшукай бічні приміщення станції, знайди ключ від головного залу та врятуй її."
             );
         }
     }

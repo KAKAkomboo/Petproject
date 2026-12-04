@@ -10,11 +10,12 @@ using UnityEngine.SceneManagement;
 
 public static class WhiteStillMapGenerator
 {
-    const float S = 0.02f;
-    const float WallThick = 0.32f;
-    const float WallH = 4.0f;
-    const float UpperH = 3.2f;
-    const float FloorWallH = 2.9f;
+    // Збільшений масштаб S = 0.032f (+60% ширини всіх коридорів, кімнат та проходів!)
+    const float S = 0.032f;
+    const float WallThick = 0.36f;
+    const float WallH = 4.2f;
+    const float UpperH = 3.4f;
+    const float FloorWallH = 3.1f;
 
     static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
     static Transform wallsT, floorsT, trackT, propsT, itemsT, actorsT;
@@ -24,8 +25,8 @@ public static class WhiteStillMapGenerator
     {
         bool ok = EditorUtility.DisplayDialog(
             "Генерація мап Station1 та Station2",
-            "Будуть створені/оновлені сцени за твоїми SVG-схемами:\n\n" +
-            "• Assets/Scenes/Station1.unity (2-га локація: Міст, два яруси, стрілка + паливо)\n" +
+            "Будуть створені/оновлені сцени з розширеними коридорами, прохідним вагоном з Лірою та новими діалогами:\n\n" +
+            "• Assets/Scenes/Station1.unity (2-га локація: Міст, прохідний вагон з Лірою, два яруси, стрілка + паливо)\n" +
             "• Assets/Scenes/Station2.unity (Фінал: Аварія поїзда, пошук ключа, зал Куратора й Ліри)\n\n" +
             "Сцена Train_Hub (1-ша локація) НЕ буде змінена!",
             "Згенерувати Station1 і Station2",
@@ -39,6 +40,8 @@ public static class WhiteStillMapGenerator
         EnsureFolder("Assets", "Material");
         EnsureFolder("Assets/Material", "Stations");
 
+        DialogueImporter.ImportAll();
+
         BuildStation1_Bridge();
         BuildStation2_Finale();
 
@@ -50,18 +53,18 @@ public static class WhiteStillMapGenerator
             EditorSceneManager.OpenScene(hub);
 
         EditorUtility.DisplayDialog("Готово!",
-            "Мапи Station1 (2-га локація) та Station2 (фінал) успішно згенеровані за SVG-схемами та додані в Build Settings!\n\n" +
-            "Перевір у Train_Hub, що важіль відправлення веде на сцену 'Station1'.",
-            "Чудово");
+            "Мапи Station1 та Station2 згенеровані з широкими коридорами, вагоном з Лірою всередині та новими діалогами!\n\n" +
+            "Підказка для Train_Hub: якщо хочеш, щоб у Train_Hub теж можна було зайти у вагон до Ліри — просто прибери суцільний колайдер із корпусу поїзда і постав капсулу Ліри всередину.",
+            "Супер!");
     }
 
     // =========================================================================
-    //  STATION 1 (2-ГА ЛОКАЦІЯ — ЗА СХЕМАМИ level_02_floor_1.svg + level_02_floor_2.svg)
+    //  STATION 1 (2-ГА ЛОКАЦІЯ — ШИРОКІ КОРИДОРИ + ПРОХІДНИЙ ПОЇЗД З ЛІРОЮ)
     // =========================================================================
     static void BuildStation1_Bridge()
     {
         string sceneName = "Station1";
-        BeginScene("S1_Bridge", new Color(0.18f, 0.19f, 0.21f), new Color(0.48f, 0.49f, 0.52f), 0.02f, 0.75f);
+        BeginScene("S1_Bridge", new Color(0.18f, 0.19f, 0.21f), new Color(0.48f, 0.49f, 0.52f), 0.016f, 0.78f);
 
         Material floorMat = Mat("Floor_Light", new Color(0.50f, 0.51f, 0.53f));
         Material wallMat = Mat("Wall_Gray", new Color(0.28f, 0.30f, 0.33f));
@@ -69,52 +72,52 @@ public static class WhiteStillMapGenerator
         Material upperMat = Mat("Floor_Upper", new Color(0.41f, 0.43f, 0.46f));
         Material railMat = Mat("Railing", new Color(0.56f, 0.56f, 0.60f));
 
-        // Ярус 1 (level_02_floor_1.svg)
-        Slab("Room_Line", 100, 550, 1750, 200, 0.05f, 0.05f, floorMat, false);
-        Slab("Room_Corridor_North", 800, 400, 850, 150, 0.05f, 0.05f, floorMat, false);
-        Slab("Room_West_Storage", 350, 750, 450, 350, 0.05f, 0.05f, floorMat, false);
-        Slab("Room_South_Hall", 800, 750, 1000, 150, 0.05f, 0.05f, floorMat, false);
+        // Ярус 1
+        Slab("Room_Line", 100, 520, 1750, 260, 0.05f, 0.05f, floorMat, false);
+        Slab("Room_Corridor_North", 800, 340, 850, 180, 0.05f, 0.05f, floorMat, false);
+        Slab("Room_West_Storage", 350, 780, 450, 370, 0.05f, 0.05f, floorMat, false);
+        Slab("Room_South_Hall", 800, 780, 1000, 160, 0.05f, 0.05f, floorMat, false);
 
         Walls(StationLayouts.L2F1Walls, 0f, FloorWallH, wallMat, "F1_Wall");
-        Walls(StationLayouts.L2Barrier, 0f, 3.0f, Mat("Barrier", new Color(0.55f, 0.14f, 0.12f)), "TrackBarrier");
+        Walls(StationLayouts.L2Barrier, 0f, 3.1f, Mat("Barrier", new Color(0.55f, 0.14f, 0.12f)), "TrackBarrier");
 
         for (int i = 0; i < StationLayouts.L2Track.Length; i++)
             Track(StationLayouts.L2Track[i], "Track");
 
-        // Поїзд на колії
-        TrainBlock(400, 600, 250, 100, "Train_Bridge", 0f);
+        // ПРОХІДНИЙ ПОЇЗД НА КОЛІЇ (можна зайти всередину, там сидить Ліра і стоїть важіль!)
+        TrainTravelController lever = BuildEnterableTrainWithLira(420, 650, "Station2");
 
-        // Ярус 2 (level_02_floor_2.svg)
-        Slab("F2_Strip_North", 1650, 250, 450, 50, UpperH, 0.3f, upperMat, true);
-        Slab("F2_RightOfStairsA", 1850, 300, 250, 250, UpperH, 0.3f, upperMat, true);
-        Slab("F2_ControlRoom", 1650, 550, 450, 350, UpperH, 0.3f, upperMat, true);
-        Slab("F2_RightOfStairsB", 1900, 900, 200, 250, UpperH, 0.3f, upperMat, true);
-        Slab("F2_LandingSouth", 1650, 1100, 250, 50, UpperH, 0.3f, upperMat, true);
+        // Ярус 2
+        Slab("F2_Strip_North", 1650, 200, 470, 60, UpperH, 0.3f, upperMat, true);
+        Slab("F2_RightOfStairsA", 1850, 260, 270, 260, UpperH, 0.3f, upperMat, true);
+        Slab("F2_ControlRoom", 1650, 520, 470, 420, UpperH, 0.3f, upperMat, true);
+        Slab("F2_RightOfStairsB", 1920, 940, 200, 260, UpperH, 0.3f, upperMat, true);
+        Slab("F2_LandingSouth", 1650, 1140, 270, 60, UpperH, 0.3f, upperMat, true);
 
-        // Сходи на 2-й поверх (Stairs A та Stairs B)
-        Ramp("Stairs_North_A", P(1650, 425, 0f), P(1850, 425, UpperH), 4.8f, floorMat);
-        Ramp("Stairs_South_B", P(1775, 900, 0f), P(1775, 1100, UpperH), 4.8f, floorMat);
+        // Широкі сходи на 2-й поверх
+        Ramp("Stairs_North_A", P(1650, 390, 0f), P(1850, 390, UpperH), 6.2f, floorMat);
+        Ramp("Stairs_South_B", P(1785, 940, 0f), P(1785, 1140, UpperH), 6.2f, floorMat);
 
-        Walls(StationLayouts.L2F2Walls, UpperH, 3.0f, wallMat, "F2_Wall");
+        Walls(StationLayouts.L2F2Walls, UpperH, 3.1f, wallMat, "F2_Wall");
 
         // Огородження сходових прорізів на 2-му поверсі
-        Wall(1650, 300, 1850, 300, UpperH, 1.0f, railMat, "Rail_StairsA");
-        Wall(1650, 900, 1900, 900, UpperH, 1.0f, railMat, "Rail_StairsB_N");
-        Wall(1900, 900, 1900, 1100, UpperH, 1.0f, railMat, "Rail_StairsB_E");
+        Wall(1650, 260, 1850, 260, UpperH, 1.0f, railMat, "Rail_StairsA");
+        Wall(1650, 940, 1920, 940, UpperH, 1.0f, railMat, "Rail_StairsB_N");
+        Wall(1920, 940, 1920, 1140, UpperH, 1.0f, railMat, "Rail_StairsB_E");
 
-        Pillar(1670, 270);
-        Pillar(2075, 275);
-        Pillar(2075, 650);
-        Pillar(2075, 1125);
-        Pillar(1975, 1125);
+        Pillar(1675, 225);
+        Pillar(2090, 225);
+        Pillar(2090, 650);
+        Pillar(2090, 1170);
+        Pillar(1985, 1170);
 
-        // Укриття в диспетчерській (2-й поверх, заштрихований прямокутник на level_02_floor_2.svg)
-        Cover("Cover_ControlRoom_F2", 1850, 600, 200, 100, UpperH, 1.3f, coverMat);
+        // Укриття в диспетчерській (2-й поверх)
+        Cover("Cover_ControlRoom_F2", 1860, 580, 180, 90, UpperH, 1.3f, coverMat);
 
         BakeNavMesh(sceneName);
 
-        // Спавн гравця біля поїзда (фіолетова капсула на level_02_floor_1.svg)
-        Transform spawn = Spawn(200, 650, 0f, 90f);
+        // Спавн гравця біля входу у вагон
+        Transform spawn = Spawn(220, 650, 0f, 90f);
         GameObject setup = new GameObject("SceneSetup");
         PlayerSpawner spawner = setup.AddComponent<PlayerSpawner>();
         spawner.spawnPoint = spawn;
@@ -124,42 +127,43 @@ public static class WhiteStillMapGenerator
 
         GameObject ctrlGo = new GameObject("Station1_BridgeController");
         Station1_BridgeController bridge = ctrlGo.AddComponent<Station1_BridgeController>();
-
-        // Поїзд: важіль відправлення (веде на Station2) та паливний бак
-        TrainTravelController lever = TravelLever("TravelLever", 525, 590, 0.15f, "Station2");
         bridge.travelLever = lever;
 
-        GameObject tankGo = Cube(propsT, "FuelTank", P(610, 590, 0.75f), new Vector3(0.8f, 1.2f, 0.5f),
+        // Паливний бак біля локомотива
+        GameObject tankGo = Cube(propsT, "FuelTank", P(595, 585, 0.75f), new Vector3(0.9f, 1.2f, 0.6f),
             Quaternion.identity, Mat("FuelTank", new Color(0.2f, 0.35f, 0.55f)), true);
         FuelPort port = tankGo.AddComponent<FuelPort>();
         port.travel = lever;
         port.requiredCanisters = 2;
         tankGo.AddComponent<Station1FuelBridge>();
 
-        // Вороги за червоними точками на SVG
-        Enemy("Whisperer", 1575, 475, 0f);
-        Enemy("Sculptor", 1575, 825, 0f);
-        Enemy("Whisperer", 1775, 725, UpperH);
+        // NPC Марк (старий обхідник у західній кімнаті)
+        Npc("Mark", 650, 860, 0f, new Color(0.88f, 0.52f, 0.16f), LoadDialogue("Mark"), "Поговорити з Марком");
 
-        // Предмети Ярус 1 (зелена, жовта, синя точки на level_02_floor_1.svg)
-        Medkit("Medkit_F1", 475, 1025, 0f);
-        AdaptedItem("SwitchLever_Item", 625, 1025, 0f, WhiteStillItemAdapter.AdapterType.SwitchLever,
+        // Вороги
+        Enemy("Whisperer", 1560, 440, 0f);
+        Enemy("Sculptor", 1560, 850, 0f);
+        Enemy("Whisperer", 1780, 720, UpperH);
+
+        // Предмети Ярус 1
+        Medkit("Medkit_F1", 450, 1070, 0f);
+        AdaptedItem("SwitchLever_Item", 620, 1070, 0f, WhiteStillItemAdapter.AdapterType.SwitchLever,
             "lever_switch", "Важіль стрілочного переводу",
             "Важка сталева рукоятка з 1-го поверху. Підходить до пульта стрілки на 2-му поверсі диспетчерської.",
             "Icon_Lever");
-        Canister("FuelCanister_F1", 875, 875, 0f);
-        AmmoBox("AmmoBox_BridgeStart", 250, 700, 0f);
+        Canister("FuelCanister_F1", 890, 870, 0f);
+        AmmoBox("AmmoBox_BridgeStart", 260, 720, 0f);
 
-        // Предмети Ярус 2 (зелена, жовта, синя точки + пульт стрілки на level_02_floor_2.svg)
-        Medkit("Medkit_F2", 1975, 325, UpperH);
-        Canister("FuelCanister_F2", 2025, 1025, UpperH);
-        AdaptedItem("Cassette_Bridge", 2025, 825, UpperH, WhiteStillItemAdapter.AdapterType.Cassette,
+        // Предмети Ярус 2
+        Medkit("Medkit_F2", 1980, 310, UpperH);
+        Canister("FuelCanister_F2", 2040, 1080, UpperH);
+        AdaptedItem("Cassette_Bridge", 2040, 810, UpperH, WhiteStillItemAdapter.AdapterType.Cassette,
             "cassette_bridge", "Касета диспетчера мосту",
             "Запис чергового: «Південна гілка обвалилася в Море Попелу. Щоб пустити потяг на північ, переведіть стрілку на другому ярусі. Важіль ми сховали в західній коморі внизу, щоб солдати Куратора не відрізали шлях...»",
             "Icon_Cassette");
 
         // Стрілочний пост на 2-му поверсі
-        GameObject postGo = Cube(propsT, "SwitchPost", P(2025, 925, UpperH + 0.75f), new Vector3(1.2f, 1.5f, 0.6f),
+        GameObject postGo = Cube(propsT, "SwitchPost", P(2030, 940, UpperH + 0.75f), new Vector3(1.3f, 1.5f, 0.65f),
             Quaternion.identity, Mat("SwitchPost", new Color(0.85f, 0.68f, 0.12f)), true);
         SwitchPost post = postGo.AddComponent<SwitchPost>();
         post.requiredItemId = "lever_switch";
@@ -169,24 +173,109 @@ public static class WhiteStillMapGenerator
         SaveScene(sceneName);
     }
 
+    // Будує поїзд із широким салоном, відкритими дверима, сходинкою, Лірою всередині та важелем відправлення
+    static TrainTravelController BuildEnterableTrainWithLira(float centerX, float centerY, string nextScene)
+    {
+        GameObject trainRoot = new GameObject("EnterableTrain_Station1");
+        trainRoot.transform.SetParent(propsT, false);
+
+        Material bodyMat = Mat("Train_Body", new Color(0.18f, 0.22f, 0.21f));
+        Material floorMat = Mat("Train_InteriorFloor", new Color(0.28f, 0.24f, 0.21f));
+        Material seatMat = Mat("Train_Seat", new Color(0.45f, 0.18f, 0.16f));
+
+        Vector3 center = P(centerX, centerY, 0f);
+        float len = 11.5f;
+        float width = 3.4f;
+        float floorY = 0.45f;
+
+        // Підлога салону + сходинка для зручного входу
+        Cube(trainRoot.transform, "Train_Floor", center + new Vector3(0f, floorY, 0f),
+            new Vector3(len, 0.2f, width), Quaternion.identity, floorMat, true);
+        Cube(trainRoot.transform, "Train_StepSouth", center + new Vector3(-2.6f, 0.22f, -width * 0.5f - 0.35f),
+            new Vector3(2.2f, 0.2f, 0.7f), Quaternion.identity, floorMat, true);
+        Cube(trainRoot.transform, "Train_StepNorth", center + new Vector3(-2.6f, 0.22f, width * 0.5f + 0.35f),
+            new Vector3(2.2f, 0.2f, 0.7f), Quaternion.identity, floorMat, true);
+
+        // Дах
+        Cube(trainRoot.transform, "Train_Roof", center + new Vector3(0f, floorY + 2.8f, 0f),
+            new Vector3(len, 0.2f, width), Quaternion.identity, bodyMat, false);
+
+        // Задня та передня (кабіна локомотива) стінки
+        Cube(trainRoot.transform, "Train_BackWall", center + new Vector3(-len * 0.5f, floorY + 1.4f, 0f),
+            new Vector3(0.2f, 2.8f, width), Quaternion.identity, bodyMat, true);
+        Cube(trainRoot.transform, "Train_Nose", center + new Vector3(len * 0.5f + 1.4f, floorY + 1.3f, 0f),
+            new Vector3(2.8f, 2.7f, width), Quaternion.identity, bodyMat, true);
+
+        // Бічні стіни з широкими дверними отворами по обидва боки (x = -2.6f відкрито для входу!)
+        Cube(trainRoot.transform, "Train_WallS_Right", center + new Vector3(1.6f, floorY + 1.4f, -width * 0.5f),
+            new Vector3(7.6f, 2.8f, 0.18f), Quaternion.identity, bodyMat, true);
+        Cube(trainRoot.transform, "Train_WallS_Left", center + new Vector3(-4.7f, floorY + 1.4f, -width * 0.5f),
+            new Vector3(2.1f, 2.8f, 0.18f), Quaternion.identity, bodyMat, true);
+
+        Cube(trainRoot.transform, "Train_WallN_Right", center + new Vector3(1.6f, floorY + 1.4f, width * 0.5f),
+            new Vector3(7.6f, 2.8f, 0.18f), Quaternion.identity, bodyMat, true);
+        Cube(trainRoot.transform, "Train_WallN_Left", center + new Vector3(-4.7f, floorY + 1.4f, width * 0.5f),
+            new Vector3(2.1f, 2.8f, 0.18f), Quaternion.identity, bodyMat, true);
+
+        // Лавки в салоні
+        Cube(trainRoot.transform, "Seat_Lira", center + new Vector3(0.5f, floorY + 0.35f, 1.05f),
+            new Vector3(2.4f, 0.5f, 0.8f), Quaternion.identity, seatMat, true);
+        Cube(trainRoot.transform, "Seat_Opposite", center + new Vector3(0.5f, floorY + 0.35f, -1.05f),
+            new Vector3(2.4f, 0.5f, 0.8f), Quaternion.identity, seatMat, true);
+
+        // Тепле світло всередині вагона
+        GameObject lightObj = new GameObject("Train_InteriorLight");
+        lightObj.transform.SetParent(trainRoot.transform, false);
+        lightObj.transform.position = center + new Vector3(0.5f, floorY + 2.3f, 0f);
+        Light l = lightObj.AddComponent<Light>();
+        l.type = LightType.Point;
+        l.color = new Color(1.0f, 0.82f, 0.55f);
+        l.range = 8.5f;
+        l.intensity = 2.2f;
+
+        // ЛІРА ВСЕРЕДИНІ ВАГОНА (можна підійти й поговорити!)
+        GameObject liraGo = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        liraGo.name = "NPC_Lira_InTrain";
+        liraGo.transform.SetParent(trainRoot.transform, false);
+        liraGo.transform.position = center + new Vector3(0.6f, floorY + 1.0f, 0.75f);
+        liraGo.GetComponent<Renderer>().sharedMaterial = Mat("NPC_Lira", new Color(0.16f, 0.38f, 0.78f));
+
+        DialogueTrigger liraDlg = liraGo.AddComponent<DialogueTrigger>();
+        liraDlg.dialogue = LoadDialogue("Lira_Train_Station1");
+        liraDlg.prompt = "Поговорити з Лірою";
+        liraDlg.onlyOnce = false;
+
+        // Важіль відправлення у передній частині салону (кабіна машиніста)
+        GameObject leverGo = Cube(trainRoot.transform, "TravelLever", center + new Vector3(4.5f, floorY + 0.7f, 0f),
+            new Vector3(0.45f, 1.2f, 0.35f), Quaternion.identity, Mat("Lever", new Color(0.78f, 0.16f, 0.16f)), true);
+        TrainTravelController travel = leverGo.AddComponent<TrainTravelController>();
+        travel.nextSceneName = nextScene;
+        travel.conditionMet = false;
+        AudioSource src = leverGo.AddComponent<AudioSource>();
+        src.playOnAwake = false;
+        travel.audioSource = src;
+
+        return travel;
+    }
+
     // =========================================================================
-    //  STATION 2 (3-ТЯ ФІНАЛЬНА ЛОКАЦІЯ — ЗА СХЕМОЮ level_03.svg)
+    //  STATION 2 (3-ТЯ ФІНАЛЬНА ЛОКАЦІЯ — АВАРІЯ, ПОШУК КЛЮЧА, ЗАЛ КУРАТОРА)
     // =========================================================================
     static void BuildStation2_Finale()
     {
         string sceneName = "Station2";
-        BeginScene("S2_Finale", new Color(0.82f, 0.85f, 0.90f), new Color(0.78f, 0.82f, 0.88f), 0.012f, 1.0f);
+        BeginScene("S2_Finale", new Color(0.82f, 0.85f, 0.90f), new Color(0.78f, 0.82f, 0.88f), 0.011f, 1.0f);
 
         Material floorMat = Mat("Floor_Snow", new Color(0.70f, 0.72f, 0.76f));
         Material wallMat = Mat("Wall_Concrete", new Color(0.36f, 0.38f, 0.42f));
         Material coverMat = Mat("Cover_Rust", new Color(0.42f, 0.25f, 0.18f));
         Material railMat = Mat("Railing", new Color(0.55f, 0.56f, 0.60f));
 
-        // Підлога будівлі станції (level_03.svg: верхня зала з апсидою, центральна зала, бічні крила, перон)
-        Slab("Room_Apse_Core", 600, 200, 1000, 250, 0.05f, 0.05f, floorMat, false);
-        Slab("Room_Apse_Top", 700, 100, 800, 100, 0.05f, 0.05f, floorMat, false);
-        Slab("Room_MainHall_And_Wings", 350, 450, 1500, 500, 0.05f, 0.05f, floorMat, false);
-        Slab("Platform_Snow", 550, 950, 1150, 100, 0.05f, 0.05f, floorMat, false);
+        // Просторі зали станції «Нульовий Меридіан»
+        Slab("Room_Apse_Core", 580, 200, 1040, 250, 0.05f, 0.05f, floorMat, false);
+        Slab("Room_Apse_Top", 700, 80, 800, 120, 0.05f, 0.05f, floorMat, false);
+        Slab("Room_MainHall_And_Wings", 320, 450, 1560, 510, 0.05f, 0.05f, floorMat, false);
+        Slab("Platform_Snow", 520, 960, 1200, 110, 0.05f, 0.05f, floorMat, false);
 
         Walls(StationLayouts.L3Walls, 0f, WallH, wallMat, "Wall");
         Walls(StationLayouts.L3Rail, 0f, 1.0f, railMat, "PlatformRail");
@@ -194,39 +283,38 @@ public static class WhiteStillMapGenerator
         for (int i = 0; i < StationLayouts.L3Track.Length; i++)
             Track(StationLayouts.L3Track[i], "Track");
 
-        // Укриття за заштрихованими блоками на level_03.svg
-        Cover("Cover_Apse_Left", 700, 250, 150, 100, 0f, 1.3f, coverMat);
-        Cover("Cover_Platform_West", 750, 1000, 150, 50, 0f, 1.1f, coverMat);
-        Cover("Cover_Platform_East", 1300, 1000, 150, 50, 0f, 1.1f, coverMat);
+        // Укриття
+        Cover("Cover_Apse_Left", 680, 250, 150, 90, 0f, 1.3f, coverMat);
+        Cover("Cover_Platform_West", 740, 1010, 140, 50, 0f, 1.1f, coverMat);
+        Cover("Cover_Platform_East", 1320, 1010, 140, 50, 0f, 1.1f, coverMat);
 
-        // 1. Цілий інтер'єр вагона для кат-сцени діалогу з Лірою до аварії (у повітрі/окремій зоні або вимикається при аварії)
+        // 1. Цілий інтер'єр вагона для душевної розмови з Лірою до аварії
         GameObject intactTrain = new GameObject("IntactTrain_Cutscene");
         intactTrain.transform.SetParent(propsT, false);
-        Cube(intactTrain.transform, "CabinFloor", P(1150, 1200, 0.2f), new Vector3(9.0f, 0.2f, 2.4f), Quaternion.identity, Mat("Train_Floor", new Color(0.25f, 0.22f, 0.20f)), true);
-        Cube(intactTrain.transform, "CabinRoof", P(1150, 1200, 2.8f), new Vector3(9.0f, 0.2f, 2.4f), Quaternion.identity, Mat("Train_Body", new Color(0.18f, 0.22f, 0.20f)), false);
-        Cube(intactTrain.transform, "CabinWallN", P(1150, 1140, 1.5f), new Vector3(9.0f, 2.6f, 0.15f), Quaternion.identity, Mat("Train_Body", new Color(0.18f, 0.22f, 0.20f)), true);
-        Cube(intactTrain.transform, "CabinWallS", P(1150, 1260, 1.5f), new Vector3(9.0f, 2.6f, 0.15f), Quaternion.identity, Mat("Train_Body", new Color(0.18f, 0.22f, 0.20f)), true);
+        Cube(intactTrain.transform, "CabinFloor", P(1150, 1210, 0.2f), new Vector3(10.0f, 0.2f, 3.0f), Quaternion.identity, Mat("Train_Floor", new Color(0.25f, 0.22f, 0.20f)), true);
+        Cube(intactTrain.transform, "CabinRoof", P(1150, 1210, 3.0f), new Vector3(10.0f, 0.2f, 3.0f), Quaternion.identity, Mat("Train_Body", new Color(0.18f, 0.22f, 0.20f)), false);
+        Cube(intactTrain.transform, "CabinWallN", P(1150, 1165, 1.6f), new Vector3(10.0f, 2.8f, 0.15f), Quaternion.identity, Mat("Train_Body", new Color(0.18f, 0.22f, 0.20f)), true);
+        Cube(intactTrain.transform, "CabinWallS", P(1150, 1255, 1.6f), new Vector3(10.0f, 2.8f, 0.15f), Quaternion.identity, Mat("Train_Body", new Color(0.18f, 0.22f, 0.20f)), true);
 
         GameObject liraSeat = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         liraSeat.name = "Lira_InTrain";
         liraSeat.transform.SetParent(intactTrain.transform, false);
-        liraSeat.transform.position = P(1180, 1200, 1.2f);
-        liraSeat.GetComponent<Renderer>().sharedMaterial = Mat("NPC_Lira", new Color(0.15f, 0.35f, 0.75f));
+        liraSeat.transform.position = P(1190, 1210, 1.25f);
+        liraSeat.GetComponent<Renderer>().sharedMaterial = Mat("NPC_Lira", new Color(0.16f, 0.38f, 0.78f));
 
-        // 2. Перевернутий поїзд після аварії на колії (level_03.svg: нахилений прямокутник на рейках)
+        // 2. Перевернутий поїзд після аварії (Ліри всередині немає!)
         GameObject wreckedTrain = new GameObject("WreckedTrain_AfterCrash");
         wreckedTrain.transform.SetParent(propsT, false);
-        Cube(wreckedTrain.transform, "WreckedBody", P(1175, 1180, 1.45f), new Vector3(9.0f, 3.2f, 2.2f),
-            Quaternion.Euler(14f, 6f, 26f), Mat("Train_Body", new Color(0.16f, 0.19f, 0.18f)), true);
+        Cube(wreckedTrain.transform, "WreckedBody", P(1175, 1210, 1.55f), new Vector3(10.5f, 3.4f, 2.6f),
+            Quaternion.Euler(16f, 7f, 28f), Mat("Train_Body", new Color(0.16f, 0.19f, 0.18f)), true);
 
-        // Точки спавну для кат-сцени і пробудження після аварії
         GameObject seatPt = new GameObject("PlayerSeatPoint");
-        seatPt.transform.position = P(1110, 1200, 1.2f);
+        seatPt.transform.position = P(1115, 1210, 1.25f);
         seatPt.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
 
         GameObject wakePt = new GameObject("CrashWakeUpPoint");
-        wakePt.transform.position = P(300, 1200, 1.0f);
-        wakePt.transform.rotation = Quaternion.Euler(0f, 75f, 0f);
+        wakePt.transform.position = P(320, 1210, 1.0f);
+        wakePt.transform.rotation = Quaternion.Euler(0f, 78f, 0f);
 
         BakeNavMesh(sceneName);
 
@@ -244,40 +332,41 @@ public static class WhiteStillMapGenerator
         finaleCtrl.playerSeatPoint = seatPt.transform;
         finaleCtrl.crashWakeUpPoint = wakePt.transform;
 
-        // ЗАМКНЕНІ ДВЕРІ У ГОЛОВНИЙ ЗАЛ (прохід між центральною залою і залою з апсидою на x=900..1100, y=450)
+        // ЗАМКНЕНІ ДВЕРІ У ГОЛОВНИЙ ЗАЛ БОСА (x: 920..1080, y = 450)
         GameObject doorPivot = new GameObject("CuratorHallDoor_Pivot");
         doorPivot.transform.SetParent(propsT, false);
-        doorPivot.transform.position = P(900, 450, 0f);
+        doorPivot.transform.position = P(920, 450, 0f);
 
-        GameObject doorMesh = Cube(doorPivot.transform, "LockedHallDoor", new Vector3(2.0f, 1.9f, 0f),
-            new Vector3(4.0f, 3.8f, 0.35f), Quaternion.identity,
+        float doorWidth = (1080f - 920f) * S;
+        GameObject doorMesh = Cube(doorPivot.transform, "LockedHallDoor", new Vector3(doorWidth * 0.5f, 2.0f, 0f),
+            new Vector3(doorWidth, 4.0f, 0.38f), Quaternion.identity,
             Mat("LockedDoor_Steel", new Color(0.22f, 0.16f, 0.14f)), true);
 
         LockedStationDoor lockedDoor = doorMesh.AddComponent<LockedStationDoor>();
         lockedDoor.requiredKeyId = "curator_hall_key";
         lockedDoor.doorPivot = doorPivot.transform;
 
-        // Вороги за червоними точками на level_03.svg
-        Enemy("Whisperer", 1375, 325, 0f);
-        Enemy("Whisperer", 1775, 525, 0f);
+        // Вороги
+        Enemy("Whisperer", 1380, 320, 0f);
+        Enemy("Whisperer", 1770, 530, 0f);
 
-        // NPC Куратор та Ліра у головному залі за замкненими дверима (level_03.svg: чорна капсула в апсиді)
-        Npc("Curator", 925, 165, 0f, new Color(0.12f, 0.12f, 0.16f), LoadDialogue("Act3_Final"), "Поговорити з Куратором");
-        Npc("Lira", 1030, 175, 0f, new Color(0.15f, 0.35f, 0.75f), null, "");
+        // NPC Куратор та Ліра у головному залі за замкненими дверима
+        Npc("Curator", 950, 155, 0f, new Color(0.12f, 0.12f, 0.16f), LoadDialogue("Act3_Final"), "Поговорити з Куратором");
+        Npc("Lira", 1060, 165, 0f, new Color(0.16f, 0.38f, 0.78f), null, "");
 
-        // КЛЮЧ ВІД ГОЛОВНОГО ЗАЛУ (у правому приміщенні за green-точкою на level_03.svg, охороняється ворогом!)
+        // КЛЮЧ ВІД ГОЛОВНОГО ЗАЛУ (у правому приміщенні за ворогом)
         AdaptedItem("CuratorHallKey_Item", 1500, 585, 0f, WhiteStillItemAdapter.AdapterType.HallKey,
             "curator_hall_key", "Ключ від головного залу (Апсида)",
             "Важкий латунний ключ із биркою «Зал ретрансляції №1». Відмикає двері, за якими Куратор тримає Ліру.",
             "Icon_Key");
 
-        // Інші предмети за level_03.svg
-        Medkit("Medkit_Finale_1", 1725, 780, 0f);
-        AdaptedItem("Gift_WestWing", 425, 575, 0f, WhiteStillItemAdapter.AdapterType.GiftForLira,
+        // Інші предмети
+        Medkit("Medkit_Finale_1", 1740, 790, 0f);
+        AdaptedItem("Gift_WestWing", 420, 580, 0f, WhiteStillItemAdapter.AdapterType.GiftForLira,
             "gift_lira", "Подарунок для Ліри",
             "Маленька пам'ятна річ, яку Артур зберіг попри аварію поїзда.",
             "Icon_Notebook");
-        AmmoBox("AmmoBox_Platform", 500, 1100, 0f);
+        AmmoBox("AmmoBox_Platform", 480, 1110, 0f);
 
         SaveScene(sceneName);
     }
@@ -313,14 +402,14 @@ public static class WhiteStillMapGenerator
         actorsT = Group("Actors");
 
         Cube(floorsT, "Ground", P(1100f, 700f, -0.25f),
-            new Vector3(2100f * S, 0.5f, 1300f * S), Quaternion.identity,
+            new Vector3(2200f * S, 0.5f, 1400f * S), Quaternion.identity,
             Mat("Ground_" + key, ground), true);
 
         Material perimeter = Mat("Perimeter", new Color(0.1f, 0.1f, 0.11f));
-        Wall(50, 50, 2150, 50, 0f, 6f, perimeter, "Perimeter_N");
-        Wall(50, 1350, 2150, 1350, 0f, 6f, perimeter, "Perimeter_S");
-        Wall(50, 50, 50, 1350, 0f, 6f, perimeter, "Perimeter_W");
-        Wall(2150, 50, 2150, 1350, 0f, 6f, perimeter, "Perimeter_E");
+        Wall(50, 50, 2180, 50, 0f, 6f, perimeter, "Perimeter_N");
+        Wall(50, 1380, 2180, 1380, 0f, 6f, perimeter, "Perimeter_S");
+        Wall(50, 50, 50, 1380, 0f, 6f, perimeter, "Perimeter_W");
+        Wall(2180, 50, 2180, 1380, 0f, 6f, perimeter, "Perimeter_E");
     }
 
     static void SaveScene(string sceneName)
@@ -446,16 +535,8 @@ public static class WhiteStillMapGenerator
     static void Pillar(float x, float y)
     {
         Vector3 c = P(x, y, (UpperH - 0.3f) * 0.5f);
-        Cube(propsT, "Pillar", c, new Vector3(0.5f, UpperH - 0.3f, 0.5f), Quaternion.identity,
+        Cube(propsT, "Pillar", c, new Vector3(0.55f, UpperH - 0.3f, 0.55f), Quaternion.identity,
             Mat("Wall_Concrete", new Color(0.38f, 0.39f, 0.42f)), true);
-    }
-
-    static void TrainBlock(float x, float y, float w, float h, string name, float tiltZ)
-    {
-        Vector3 c = P(x + w * 0.5f, y + h * 0.5f, 0.15f + 1.6f);
-        if (Mathf.Abs(tiltZ) > 0.01f) c.y += 0.8f;
-        Cube(propsT, name, c, new Vector3(w * S, 3.2f, h * S), Quaternion.Euler(0f, 0f, tiltZ),
-            Mat("Train_Body", new Color(0.18f, 0.22f, 0.2f)), true);
     }
 
     static void Ramp(string name, Vector3 low, Vector3 high, float width, Material m)
@@ -487,18 +568,18 @@ public static class WhiteStillMapGenerator
             Vector3 right = rot * Vector3.right;
 
             Cube(trackT, name + "_Ballast", new Vector3(mid.x, 0.075f, mid.z),
-                new Vector3(2.4f, 0.15f, len + 0.04f), rot, ballast, true);
-            Cube(trackT, name + "_RailL", mid + right * 0.72f + Vector3.up * 0.21f,
-                new Vector3(0.1f, 0.12f, len + 0.04f), rot, rail, false);
-            Cube(trackT, name + "_RailR", mid - right * 0.72f + Vector3.up * 0.21f,
-                new Vector3(0.1f, 0.12f, len + 0.04f), rot, rail, false);
+                new Vector3(3.2f, 0.15f, len + 0.04f), rot, ballast, true);
+            Cube(trackT, name + "_RailL", mid + right * 0.95f + Vector3.up * 0.21f,
+                new Vector3(0.12f, 0.12f, len + 0.04f), rot, rail, false);
+            Cube(trackT, name + "_RailR", mid - right * 0.95f + Vector3.up * 0.21f,
+                new Vector3(0.12f, 0.12f, len + 0.04f), rot, rail, false);
 
             int n = Mathf.Max(1, Mathf.FloorToInt(len));
             for (int k = 0; k < n; k++)
             {
                 Vector3 p = Vector3.Lerp(a, b, (k + 0.5f) / n);
                 Cube(trackT, name + "_Sleeper", p + Vector3.up * 0.17f,
-                    new Vector3(2f, 0.06f, 0.3f), rot, sleeper, false);
+                    new Vector3(2.6f, 0.06f, 0.35f), rot, sleeper, false);
             }
         }
     }
@@ -511,21 +592,6 @@ public static class WhiteStillMapGenerator
         return go.transform;
     }
 
-    static TrainTravelController TravelLever(string name, float x, float y, float baseH, string nextScene)
-    {
-        GameObject go = Cube(propsT, name, P(x, y, baseH + 0.6f), new Vector3(0.4f, 1.2f, 0.3f),
-            Quaternion.identity, Mat("Lever", new Color(0.75f, 0.15f, 0.15f)), true);
-
-        TrainTravelController t = go.AddComponent<TrainTravelController>();
-        t.nextSceneName = nextScene;
-        t.conditionMet = false;
-
-        AudioSource src = go.AddComponent<AudioSource>();
-        src.playOnAwake = false;
-        t.audioSource = src;
-        return t;
-    }
-
     static GameObject SmallCube(string name, float x, float y, float baseH, Vector3 size, Color color)
     {
         return Cube(itemsT, name, P(x, y, baseH + size.y * 0.5f), size, Quaternion.identity,
@@ -534,20 +600,20 @@ public static class WhiteStillMapGenerator
 
     static void Canister(string name, float x, float y, float baseH)
     {
-        GameObject go = SmallCube(name, x, y, baseH, new Vector3(0.4f, 0.5f, 0.3f), new Color(0.12f, 0.35f, 0.92f));
+        GameObject go = SmallCube(name, x, y, baseH, new Vector3(0.45f, 0.55f, 0.35f), new Color(0.12f, 0.35f, 0.92f));
         go.AddComponent<FuelCanister>();
     }
 
     static void Medkit(string name, float x, float y, float baseH)
     {
-        GameObject go = SmallCube(name, x, y, baseH, new Vector3(0.4f, 0.25f, 0.3f), new Color(0.12f, 0.68f, 0.28f));
+        GameObject go = SmallCube(name, x, y, baseH, new Vector3(0.45f, 0.28f, 0.35f), new Color(0.12f, 0.68f, 0.28f));
         HealthPickup hp = go.AddComponent<HealthPickup>();
         hp.icon = FindSprite("Icon_Medkit");
     }
 
     static void AmmoBox(string name, float x, float y, float baseH)
     {
-        GameObject go = SmallCube(name, x, y, baseH, new Vector3(0.35f, 0.2f, 0.25f), new Color(0.92f, 0.78f, 0.12f));
+        GameObject go = SmallCube(name, x, y, baseH, new Vector3(0.38f, 0.22f, 0.28f), new Color(0.92f, 0.78f, 0.12f));
         AmmoPickup ammo = go.AddComponent<AmmoPickup>();
         ammo.ammoAmount = 6;
     }
@@ -555,7 +621,7 @@ public static class WhiteStillMapGenerator
     static void AdaptedItem(string name, float x, float y, float baseH,
         WhiteStillItemAdapter.AdapterType type, string id, string title, string desc, string iconName)
     {
-        GameObject go = SmallCube(name, x, y, baseH, new Vector3(0.32f, 0.32f, 0.32f), new Color(0.98f, 0.82f, 0.10f));
+        GameObject go = SmallCube(name, x, y, baseH, new Vector3(0.36f, 0.36f, 0.36f), new Color(0.98f, 0.82f, 0.10f));
         WhiteStillItemAdapter adapter = go.AddComponent<WhiteStillItemAdapter>();
         adapter.itemType = type;
         adapter.itemId = id;
